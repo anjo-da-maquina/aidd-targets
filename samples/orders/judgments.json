@@ -1,36 +1,192 @@
 [
-{"requirement":"R-001","verdict":"consistent","reviewed_elements":["SCR-001","SCR-001.user_id","SCR-001.password","SCR-001.login_fail"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-001.login_fail","quote_req":"「IDまたはパスワードが違います」と表示する","quote_design":"message: IDまたはパスワードが違います"},
-  {"element":"SCR-001.user_id","quote_req":"ユーザーID","quote_design":"label: ユーザーID"},
-  {"element":"SCR-001.password","quote_req":"パスワード","quote_design":"label: パスワード"},
-  {"element":"SCR-001","quote_req":"ログインできる","quote_design":"name: ログイン"}],
- "reason":""},
-{"requirement":"R-002","verdict":"consistent","reviewed_elements":["SCR-002.anon"],"unsupported_elements":[],
- "evidence":[{"element":"SCR-002.anon","quote_req":"ログイン画面へ移動する","quote_design":"to: /login"}],"reason":""},
-{"requirement":"R-003","verdict":"consistent","reviewed_elements":["SCR-001.login_ok","SCR-002"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-001.login_ok","quote_req":"ログインに成功すると","quote_design":"kind: login_ok"},
-  {"element":"SCR-002","quote_req":"注文一覧が表示される","quote_design":"name: 注文一覧"}],"reason":""},
-{"requirement":"R-004","verdict":"consistent","reviewed_elements":["SCR-002.to_new","SCR-003"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-002.to_new","quote_req":"新規注文登録画面へ移動できる","quote_design":"goto: /orders/new"},
-  {"element":"SCR-003","quote_req":"新規注文登録画面","quote_design":"name: 新規注文登録"}],"reason":""},
-{"requirement":"R-005","verdict":"consistent","reviewed_elements":["SCR-003.customer_name"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-003.customer_name","quote_req":"顧客名は必須","quote_design":"required: true"},
-  {"element":"SCR-003.customer_name","quote_req":"30文字以内","quote_design":"max_length: 30"}],"reason":""},
-{"requirement":"R-006","verdict":"consistent","reviewed_elements":["SCR-003.quantity"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-003.quantity","quote_req":"数量は必須","quote_design":"required: true"},
-  {"element":"SCR-003.quantity","quote_req":"1以上999以下の整数","quote_design":"数量は1〜999の整数で入力してください"}],"reason":""},
-{"requirement":"R-007","verdict":"unclear","reviewed_elements":["SCR-003.customer_name","SCR-003.quantity"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-003.customer_name","quote_req":"項目ごとにエラーメッセージを表示し","quote_design":"error_selector: '#error-customer_name'"},
-  {"element":"SCR-003.quantity","quote_req":"項目ごとにエラーメッセージを表示し","quote_design":"error_selector: '#error-quantity'"}],
- "reason":"項目ごとのエラー表示は設計されているが、要求の「登録しない」(不正入力時に注文が追加されないこと)を表す設計要素・記述が無い。検証メッセージ定義から暗黙に推測できるだけで、確証が持てない。"},
-{"requirement":"R-008","verdict":"consistent","reviewed_elements":["SCR-003.register"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-003.register","quote_req":"注文一覧に戻り","quote_design":"goto: /orders"},
-  {"element":"SCR-003.register","quote_req":"登録した注文が表示される","quote_design":"expect_text:\n- テスト商事"}],"reason":""}
+ {
+  "requirement": "R-001",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-001",
+   "SCR-001.user_id",
+   "SCR-001.password",
+   "SCR-001.login_fail"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-001.user_id",
+    "quote_req": "ユーザーID",
+    "quote_design": "label: ユーザーID"
+   },
+   {
+    "element": "SCR-001.password",
+    "quote_req": "パスワード",
+    "quote_design": "label: パスワード"
+   },
+   {
+    "element": "SCR-001.login_fail",
+    "quote_req": "「IDまたはパスワードが違います」と表示する",
+    "quote_design": "message: IDまたはパスワードが違います"
+   }
+  ],
+  "reason": "ID・パスワード入力欄と誤り時の文言が要求と一致。sample_validはテスト用値で仕様ではない。"
+ },
+ {
+  "requirement": "R-002",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-002.anon"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-002.anon",
+    "quote_req": "ログイン画面へ移動する",
+    "quote_design": "to: /login"
+   }
+  ],
+  "reason": "匿名時に/loginへ遷移する要素があり要求を満たす。"
+ },
+ {
+  "requirement": "R-003",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-001.login_ok",
+   "SCR-002"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-001.login_ok",
+    "quote_req": "ログインに成功すると",
+    "quote_design": "kind: login_ok"
+   },
+   {
+    "element": "SCR-002",
+    "quote_req": "注文一覧",
+    "quote_design": "name: 注文一覧"
+   }
+  ],
+  "reason": "login_ok後に/ordersへ遷移し、/ordersは注文一覧画面。"
+ },
+ {
+  "requirement": "R-004",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-002.to_new",
+   "SCR-003"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-002.to_new",
+    "quote_req": "新規注文登録画面へ移動できる",
+    "quote_design": "goto: /orders/new"
+   },
+   {
+    "element": "SCR-003",
+    "quote_req": "新規注文登録",
+    "quote_design": "name: 新規注文登録"
+   }
+  ],
+  "reason": "注文一覧から/orders/newへ遷移でき、同画面は新規注文登録。"
+ },
+ {
+  "requirement": "R-005",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-003.customer_name"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-003.customer_name",
+    "quote_req": "顧客名は必須で",
+    "quote_design": "required: true"
+   },
+   {
+    "element": "SCR-003.customer_name",
+    "quote_req": "30文字以内",
+    "quote_design": "max_length: 30"
+   }
+  ],
+  "reason": "必須と30文字上限が一致。エラー文言はR-007に紐づく。"
+ },
+ {
+  "requirement": "R-006",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-003.quantity"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-003.quantity",
+    "quote_req": "数量は必須で",
+    "quote_design": "required: true"
+   },
+   {
+    "element": "SCR-003.quantity",
+    "quote_req": "1以上999以下",
+    "quote_design": "min: 1"
+   },
+   {
+    "element": "SCR-003.quantity",
+    "quote_req": "1以上999以下",
+    "quote_design": "max: 999"
+   },
+   {
+    "element": "SCR-003.quantity",
+    "quote_req": "整数",
+    "quote_design": "when: not_integer"
+   }
+  ],
+  "reason": "必須・1〜999・整数検査が一致。"
+ },
+ {
+  "requirement": "R-007",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-003.customer_name",
+   "SCR-003.quantity",
+   "LG-001"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-003.customer_name",
+    "quote_req": "項目ごとにエラーメッセージを表示し",
+    "quote_design": "error_selector: '#error-customer_name'"
+   },
+   {
+    "element": "SCR-003.quantity",
+    "quote_req": "項目ごとにエラーメッセージを表示し",
+    "quote_design": "error_selector: '#error-quantity'"
+   },
+   {
+    "element": "LG-001",
+    "quote_req": "登録しない",
+    "quote_design": "description: 不正な入力は登録されない(登録後画面へ遷移せず、エラーを表示する)"
+   }
+  ],
+  "reason": "LG-001から要求に無い『画面に留まる』が除かれ、登録されない・エラー表示のみとなり要求と一致。項目別エラー欄とメッセージがあり、ケースも数量0/1000と顧客名空を含む。too_long・not_integerの個別ケースは無いが、descriptionが不正入力全般を対象とするため許容。"
+ },
+ {
+  "requirement": "R-008",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-003.register"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-003.register",
+    "quote_req": "注文一覧に戻り",
+    "quote_design": "goto: /orders"
+   },
+   {
+    "element": "SCR-003.register",
+    "quote_req": "登録した注文が表示される",
+    "quote_design": "expect_text:"
+   }
+  ],
+  "reason": "登録成功で/ordersへ遷移し登録した顧客名の表示を期待。入力値はテスト用fixture。表示確認は顧客名のみだが要求の範囲内。"
+ }
 ]

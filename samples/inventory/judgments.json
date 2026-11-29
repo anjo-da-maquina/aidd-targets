@@ -1,48 +1,223 @@
 [
-{"requirement":"R-201","verdict":"unclear","reviewed_elements":["TBL-001","DB-001"],"unsupported_elements":[],
- "evidence":[
-  {"element":"TBL-001","quote_req":"在庫一覧に品名・在庫数・単位・状態を表示する","quote_design":"selector: '#stock'"},
-  {"element":"DB-001","quote_req":"品名の五十音順に並べる","quote_design":"order_by: id"}],
- "reason":"TBL-001は列・初期値・五十音順(ナット,ボルト,ワッシャー)とも要求どおり。一方DB-001はorder_by: idで挿入順(ボルト,ナット,ワッシャー)となり五十音順ではない。画面側で並べ替える旨の設計が無く、五十音順がどこで担保されるか不明。"},
-{"requirement":"R-202","verdict":"consistent","reviewed_elements":["TBL-001","LG-001"],"unsupported_elements":[],
- "evidence":[
-  {"element":"TBL-001","quote_req":"在庫数が10以下の品目は、状態に「要発注」と表示する","quote_design":"要発注"},
-  {"element":"LG-001","quote_req":"在庫数が10以下の品目","quote_design":"name: threshold_exact_10"}],
- "reason":""},
-{"requirement":"R-203","verdict":"consistent","reviewed_elements":["SCR-001","BTN-001"],"unsupported_elements":[],
- "evidence":[
-  {"element":"BTN-001","quote_req":"入出庫登録画面へ移動できる","quote_design":"goto: /move"},
-  {"element":"SCR-001","quote_req":"在庫一覧から","quote_design":"name: 在庫一覧"}],
- "reason":""},
-{"requirement":"R-204","verdict":"consistent","reviewed_elements":["SCR-002","SCR-002.item","SCR-002.type"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-002.item","quote_req":"品名を選択し","quote_design":"control: select"},
-  {"element":"SCR-002.type","quote_req":"区分は入庫・出庫のラジオボタンで選ぶ","quote_design":"control: radio"},
-  {"element":"SCR-002.type","quote_req":"区分の初期値は入庫とする","quote_design":"initial: in"},
-  {"element":"SCR-002","quote_req":"入出庫登録","quote_design":"name: 入出庫登録"}],
- "reason":""},
-{"requirement":"R-205","verdict":"consistent","reviewed_elements":["SCR-002.quantity"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-002.quantity","quote_req":"数量は1以上9999以下の整数で入力する","quote_design":"min: 1"},
-  {"element":"SCR-002.quantity","quote_req":"1以上9999以下","quote_design":"max: 9999"},
-  {"element":"SCR-002.quantity","quote_req":"不正な場合はエラーメッセージを表示し","quote_design":"error_selector: '#error-quantity'"}],
- "reason":""},
-{"requirement":"R-206","verdict":"consistent","reviewed_elements":["LG-001"],"unsupported_elements":[],
- "evidence":[
-  {"element":"LG-001","quote_req":"「在庫が不足しています」と表示し","quote_design":"message: 在庫が不足しています"},
-  {"element":"LG-001","quote_req":"在庫数ちょうどの出庫は可能とする","quote_design":"name: out_exact"}],
- "reason":""},
-{"requirement":"R-207","verdict":"unclear","reviewed_elements":["SCR-002.register_out","BTN-002"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-002.register_out","quote_req":"出庫は在庫が減り","quote_design":"after:"},
-  {"element":"SCR-002.register_out","quote_req":"在庫一覧に戻る","quote_design":"goto: /items"},
-  {"element":"BTN-002","quote_req":"登録に成功すると","quote_design":"needs_valid: true"}],
- "reason":"出庫(bolt 100->70)と一覧復帰は示されるが、入庫で在庫が増えることを示す設計要素が無い。またdb_effectのクエリはWHERE code='bolt'だが、DB-001のitemsにはcode列が無く(name,stock,unit)、設計内で整合しない。"}
-,
-{"requirement":"R-208","verdict":"consistent","reviewed_elements":["SCR-002","BTN-003"],"unsupported_elements":[],
- "evidence":[
-  {"element":"SCR-002","quote_req":"品名の選択欄にフォーカスがあり","quote_design":"initial_focus: '#item'"},
-  {"element":"SCR-002","quote_req":"品名・区分・数量・登録・キャンセルの順に移動できる","quote_design":"tab_order:"},
-  {"element":"BTN-003","quote_req":"キャンセルで在庫一覧に戻る","quote_design":"goto: /items"}],
- "reason":""}
+ {
+  "requirement": "R-201",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "TBL-001",
+   "DB-001"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "TBL-001",
+    "quote_req": "品名・在庫数・単位・状態",
+    "quote_design": "- 品名\n- 在庫数\n- 単位\n- 状態"
+   },
+   {
+    "element": "TBL-001",
+    "quote_req": "品名の五十音順",
+    "quote_design": "column: 品名\n  order: asc"
+   },
+   {
+    "element": "DB-001",
+    "quote_req": "ボルト100個・ナット50個・ワッシャー5個",
+    "quote_design": "- ワッシャー\n  - 5\n  - 個"
+   }
+  ],
+  "reason": "表示列、初期3件、品名昇順(ナット/ボルト/ワッシャー)が一致。ワッシャーの状態「要発注」はR-202由来でTBL-001のsourceにR-202あり。"
+ },
+ {
+  "requirement": "R-202",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "TBL-001",
+   "LG-001"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "TBL-001",
+    "quote_req": "状態に「要発注」と表示する",
+    "quote_design": "  - 5\n  - 個\n  - 要発注"
+   },
+   {
+    "element": "LG-001",
+    "quote_req": "在庫数が10以下",
+    "quote_design": "name: threshold_exact_10"
+   },
+   {
+    "element": "LG-001",
+    "quote_req": "在庫数が10以下",
+    "quote_design": "name: threshold_over_11"
+   }
+  ],
+  "reason": "10(要発注)・11(空)の境界と初期のワッシャー5が設計で確認できる。"
+ },
+ {
+  "requirement": "R-203",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-001",
+   "BTN-001"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "BTN-001",
+    "quote_req": "入出庫登録画面へ移動できる",
+    "quote_design": "label: 入出庫登録"
+   },
+   {
+    "element": "BTN-001",
+    "quote_req": "入出庫登録画面へ移動できる",
+    "quote_design": "goto: /move"
+   },
+   {
+    "element": "SCR-001",
+    "quote_req": "在庫一覧",
+    "quote_design": "name: 在庫一覧"
+   }
+  ],
+  "reason": "在庫一覧画面のボタンが/moveへ遷移。"
+ },
+ {
+  "requirement": "R-204",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-002",
+   "SCR-002.item",
+   "SCR-002.type"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-002.item",
+    "quote_req": "品名を選択し",
+    "quote_design": "control: select"
+   },
+   {
+    "element": "SCR-002.type",
+    "quote_req": "ラジオボタンで選ぶ",
+    "quote_design": "control: radio"
+   },
+   {
+    "element": "SCR-002.type",
+    "quote_req": "区分の初期値は入庫",
+    "quote_design": "initial: in"
+   },
+   {
+    "element": "SCR-002",
+    "quote_req": "入出庫登録",
+    "quote_design": "name: 入出庫登録"
+   }
+  ],
+  "reason": "品名select、区分radio(入庫/出庫)、初期in。未選択エラー文言は要求に無いが選択必須の自然な帰結として許容。"
+ },
+ {
+  "requirement": "R-205",
+  "verdict": "unclear",
+  "reviewed_elements": [
+   "SCR-002.quantity"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-002.quantity",
+    "quote_req": "1以上9999以下の整数",
+    "quote_design": "min: 1"
+   },
+   {
+    "element": "SCR-002.quantity",
+    "quote_req": "1以上9999以下の整数",
+    "quote_design": "max: 9999"
+   },
+   {
+    "element": "SCR-002.quantity",
+    "quote_req": "エラーメッセージを表示し",
+    "quote_design": "message: 数量は1〜9999の整数で入力してください"
+   }
+  ],
+  "reason": "範囲・整数・エラー表示は一致。しかし「登録しない」を保証する要素(不正時にDBが変化しない旨の設計)が紐づいておらず保証が弱い。空欄エラー文言も要求外。確信が持てないためunclear。"
+ },
+ {
+  "requirement": "R-206",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "LG-001"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "LG-001",
+    "quote_req": "在庫が不足しています",
+    "quote_design": "message: 在庫が不足しています"
+   },
+   {
+    "element": "LG-001",
+    "quote_req": "在庫数ちょうどの出庫は可能",
+    "quote_design": "name: out_exact"
+   },
+   {
+    "element": "LG-001",
+    "quote_req": "現在の在庫数を超える場合",
+    "quote_design": "name: out_over"
+   }
+  ],
+  "reason": "超過はエラー、ちょうどはok。LG-001にはR-202境界ケースやin_big(入庫9999)も含まれるがsourceにR-202を持ち、出庫要求を妨げない。"
+ },
+ {
+  "requirement": "R-207",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-002.register_out",
+   "SCR-002.register_in",
+   "BTN-002"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-002.register_out",
+    "quote_req": "出庫は在庫が減り",
+    "quote_design": "after:\n  - - 70"
+   },
+   {
+    "element": "SCR-002.register_in",
+    "quote_req": "入庫は在庫が増え",
+    "quote_design": "after:\n  - - 70"
+   },
+   {
+    "element": "BTN-002",
+    "quote_req": "在庫一覧に戻る",
+    "quote_design": "goto: /items"
+   }
+  ],
+  "reason": "出庫bolt100→70、入庫nut50→70、/itemsへ遷移。"
+ },
+ {
+  "requirement": "R-208",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-002",
+   "BTN-003"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-002",
+    "quote_req": "品名の選択欄にフォーカスがあり",
+    "quote_design": "initial_focus: '#item'"
+   },
+   {
+    "element": "SCR-002",
+    "quote_req": "品名・区分・数量・登録・キャンセルの順",
+    "quote_design": "- '#item'\n- '#type_in'\n- '#quantity'\n- '#register'\n- '#cancel'"
+   },
+   {
+    "element": "BTN-003",
+    "quote_req": "キャンセルで在庫一覧に戻る",
+    "quote_design": "goto: /items"
+   }
+  ],
+  "reason": "初期フォーカスとTab順、キャンセル遷移が一致。"
+ }
 ]

@@ -58,10 +58,11 @@ screens:
         source: [R-006, R-007]
     logic_rules:
       - id: LG-001
-        description: 不正な入力は登録されず、新規注文登録画面に留まりエラーを表示する
+        description: 不正な入力は登録されない(登録後画面へ遷移せず、エラーを表示する)
         source: [R-007]
         cases:
           - {name: bad_quantity, given: [{item: SCR-003.quantity, value: "0"}], expect: {error_selector: "#error-quantity", message: 数量は1〜999の整数で入力してください}}
           - {name: empty_name, given: [{item: SCR-003.customer_name, value: ""}], expect: {error_selector: "#error-customer_name", message: 顧客名を入力してください}}
+          - {name: quantity_1000, given: [{item: SCR-003.quantity, value: "1000"}], expect: {error_selector: "#error-quantity", message: 数量は1〜999の整数で入力してください}}
     actions:
       - {id: SCR-003.register, kind: submit_ok, selector: "#register", goto: /orders, input: {"#customer_name": テスト商事, "#quantity": "10"}, expect_text: [テスト商事], source: [R-008]}

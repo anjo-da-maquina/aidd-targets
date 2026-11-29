@@ -45,11 +45,15 @@ screens:
         source: [R-303]
     logic_rules:
       - id: LG-101
-        description: 終了日は開始日以後(同日可)。期間は開始日から終了日まで30日以内
-        source: [R-303, R-304]
+        description: 終了日は開始日以後(同日可)
+        source: [R-303]
         cases:
           - {name: end_before_start, given: [{item: SCR-001.start, value: "2026-02-01"}, {item: SCR-001.end, value: "2026-01-31"}], expect: {error_selector: "#error-end", message: 終了日は開始日以後にしてください}}
           - {name: same_day_ok, given: [{item: SCR-001.start, value: "2026-01-01"}, {item: SCR-001.end, value: "2026-01-01"}], expect: ok}
+      - id: LG-102
+        description: 期間は開始日から終了日まで30日以内(数え方は人間の確認待ち)
+        source: [R-304]
+        cases:
           - {name: period_30_ok, given: [{item: SCR-001.start, value: "2026-01-01"}, {item: SCR-001.end, value: "2026-01-31"}], expect: ok}
           - {name: period_31_ng, given: [{item: SCR-001.start, value: "2026-01-01"}, {item: SCR-001.end, value: "2026-02-01"}], expect: {error_selector: "#error-end", message: 期間は30日以内にしてください}}
     keys:

@@ -1,0 +1,362 @@
+[
+  {
+    "requirement": "R-001",
+    "verdict": "unclear",
+    "reviewed_elements": [
+      "SCR-001",
+      "SCR-001.submit",
+      "BTN-001",
+      "SCR-002.to_reserve"
+    ],
+    "unsupported_elements": [
+      "SCR-001.submit",
+      "BTN-001",
+      "SCR-002.to_reserve"
+    ],
+    "evidence": [
+      {
+        "element": "SCR-001",
+        "quote_req": "会議室を予約するWebアプリ",
+        "quote_design": "name: 会議室予約"
+      },
+      {
+        "element": "BTN-001",
+        "quote_req": "会議室を予約するWebアプリ",
+        "quote_design": "label: 予約する"
+      },
+      {
+        "element": "SCR-001.submit",
+        "quote_req": "会議室を予約するWebアプリ",
+        "quote_design": "goto: /list"
+      }
+    ],
+    "reason": "予約画面と予約ボタンは要求に沿う。ただし予約成功後の遷移先 /list(予約一覧)は要求に無い挙動で、しかも一覧画面は曖昧要求R-014に依存する。requires_login: false(社内向けだが認証なし)も要求に記述が無く、設計側の判断。要求側の確認が必要。"
+  },
+  {
+    "requirement": "R-002",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001.room"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.room",
+        "quote_req": "A・B・Cの3つ",
+        "quote_design": "- value: A"
+      },
+      {
+        "element": "SCR-001.room",
+        "quote_req": "A・B・Cの3つ",
+        "quote_design": "- value: B"
+      },
+      {
+        "element": "SCR-001.room",
+        "quote_req": "A・B・Cの3つ",
+        "quote_design": "- value: C"
+      }
+    ],
+    "reason": "選択肢がA・B・Cの3つのみで要求と一致。"
+  },
+  {
+    "requirement": "R-003",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001",
+      "SCR-001.emp_no",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.emp_no",
+        "quote_req": "社員番号を入力する",
+        "quote_design": "label: 社員番号"
+      },
+      {
+        "element": "SCR-001.emp_no",
+        "quote_req": "社員番号を入力する",
+        "quote_design": "message: 社員番号を入力してください"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "社員番号を入力する",
+        "quote_design": "- emp_no"
+      }
+    ],
+    "reason": "社員番号の入力項目(必須)があり、DBにも保存される。数値や桁数など要求に無い制約は足されていない。"
+  },
+  {
+    "requirement": "R-004",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001",
+      "SCR-001.name",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.name",
+        "quote_req": "氏名を入力する",
+        "quote_design": "label: 氏名"
+      },
+      {
+        "element": "SCR-001.name",
+        "quote_req": "氏名を入力する",
+        "quote_design": "message: 氏名を入力してください"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "氏名を入力する",
+        "quote_design": "- name"
+      }
+    ],
+    "reason": "氏名の必須入力項目があり、DBにも保存される。余計な制約なし。"
+  },
+  {
+    "requirement": "R-005",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001",
+      "SCR-001.room",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.room",
+        "quote_req": "会議室を選択する",
+        "quote_design": "label: 会議室"
+      },
+      {
+        "element": "SCR-001.room",
+        "quote_req": "会議室を選択する",
+        "quote_design": "message: 会議室を選択してください"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "会議室を選択する",
+        "quote_design": "- room"
+      }
+    ],
+    "reason": "会議室の必須selectがあり、DBに保存される。"
+  },
+  {
+    "requirement": "R-006",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001",
+      "SCR-001.date",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.date",
+        "quote_req": "日付を入力する",
+        "quote_design": "label: 日付"
+      },
+      {
+        "element": "SCR-001.date",
+        "quote_req": "日付を入力する",
+        "quote_design": "message: 日付を入力してください"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "日付を入力する",
+        "quote_design": "- date"
+      }
+    ],
+    "reason": "日付の必須入力があり、DBに保存される。形式不正メッセージは入力項目の妥当性検査として付随的で、要求を実質的に超えない。"
+  },
+  {
+    "requirement": "R-007",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001",
+      "SCR-001.start_time",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.start_time",
+        "quote_req": "開始時刻を入力する",
+        "quote_design": "label: 開始時刻"
+      },
+      {
+        "element": "SCR-001.start_time",
+        "quote_req": "開始時刻を入力する",
+        "quote_design": "message: 開始時刻を選択してください"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "開始時刻を入力する",
+        "quote_design": "- start_time"
+      }
+    ],
+    "reason": "開始時刻の必須項目(select)があり、DBに保存される。選択肢は00:00-23:30の30分刻みで時間帯の制限は足していない。"
+  },
+  {
+    "requirement": "R-008",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001",
+      "SCR-001.duration",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.duration",
+        "quote_req": "利用時間を入力する",
+        "quote_design": "label: 利用時間"
+      },
+      {
+        "element": "SCR-001.duration",
+        "quote_req": "利用時間を入力する",
+        "quote_design": "message: 利用時間を選択してください"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "利用時間を入力する",
+        "quote_design": "- duration"
+      }
+    ],
+    "reason": "利用時間の必須selectがあり、DBに保存される。選択肢は30/60/90/120分で他要求(R-009,R-010)と整合。"
+  },
+  {
+    "requirement": "R-009",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001.start_time",
+      "SCR-001.duration"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.start_time",
+        "quote_req": "30分単位",
+        "quote_design": "message: 開始時刻は30分単位で選択してください"
+      },
+      {
+        "element": "SCR-001.duration",
+        "quote_req": "30分単位",
+        "quote_design": "message: 利用時間は30分単位で選択してください"
+      },
+      {
+        "element": "SCR-001.duration",
+        "quote_req": "30分単位",
+        "quote_design": "label: 30分"
+      }
+    ],
+    "reason": "開始時刻・利用時間とも30分単位の選択肢のみで、30分単位でない値は検証エラーになる。"
+  },
+  {
+    "requirement": "R-010",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001.duration",
+      "LG-002"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.duration",
+        "quote_req": "最大2時間(120分)",
+        "quote_design": "message: 利用時間は最大120分(2時間)までです"
+      },
+      {
+        "element": "LG-002",
+        "quote_req": "最大2時間(120分)",
+        "quote_design": "120分は可、150分は不可"
+      },
+      {
+        "element": "SCR-001.duration",
+        "quote_req": "最大2時間(120分)",
+        "quote_design": "label: 120分"
+      }
+    ],
+    "reason": "最大120分を選択肢・検証・論理ケース(120可/150不可)で担保している。"
+  },
+  {
+    "requirement": "R-011",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "LG-001",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "LG-001",
+        "quote_req": "二重に予約できない",
+        "quote_design": "同じ会議室の同じ時間帯は二重に予約できない"
+      },
+      {
+        "element": "LG-001",
+        "quote_req": "同じ会議室の同じ時間帯",
+        "quote_design": "- name: overlap_ng"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "二重に予約できない",
+        "quote_design": "- room"
+      }
+    ],
+    "reason": "同一会議室・重複時間帯は不可、他会議室・隣接は可というケースで担保。隣接可は重複の論理的帰結で、要求を超える新規仕様とは見なさない。エラー文言は設計が定めたもの。"
+  },
+  {
+    "requirement": "R-012",
+    "verdict": "unclear",
+    "reviewed_elements": [
+      "SCR-002",
+      "SCR-002.cancel_id",
+      "LG-003",
+      "BTN-003"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "LG-003",
+        "quote_req": "開始時刻の前日までなら取り消せる",
+        "quote_design": "予約は開始日の前日までなら取り消せる"
+      },
+      {
+        "element": "SCR-002.cancel_id",
+        "quote_req": "取り消せる",
+        "quote_design": "label: 予約番号"
+      },
+      {
+        "element": "BTN-003",
+        "quote_req": "取り消せる",
+        "quote_design": "label: 取り消す"
+      }
+    ],
+    "reason": "要求は『開始時刻の前日まで』だが、設計は『開始日の前日まで』(日付単位)と解釈を置き換えており、要求側の確定が無い。取消の操作方法(予約番号を入力して取り消す)、存在しない予約番号の拒否とメッセージ「該当する予約がありません」、予約番号の数字検証も要求に無い追加。LG-003の具体ケースは not_found_ng のみで、前日に取り消せる成功ケースが無く、保証が弱い。"
+  },
+  {
+    "requirement": "R-013",
+    "verdict": "unclear",
+    "reviewed_elements": [
+      "SCR-002",
+      "LG-003",
+      "BTN-003"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "LG-003",
+        "quote_req": "当日は取り消せない",
+        "quote_design": "開始日の当日(および開始日を過ぎた予約)は取り消せない"
+      },
+      {
+        "element": "BTN-003",
+        "quote_req": "取り消せない",
+        "quote_design": "expect:\n  stay: true"
+      }
+    ],
+    "reason": "記述上は当日の取消不可が書かれているが、LG-003のcasesは存在しない予約番号のケースのみで、当日取消を拒否するケースもエラー文言もセレクタも無く、保証が検証できない。また『開始日を過ぎた予約』も取消不可としており要求に無い範囲の追加。"
+  }
+]

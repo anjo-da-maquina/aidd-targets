@@ -17,16 +17,6 @@
     "quote_design": "path: /entry"
    },
    {
-    "element": "SCR-002",
-    "quote_req": "入力・確認・完了の三画面",
-    "quote_design": "path: /confirm"
-   },
-   {
-    "element": "SCR-003",
-    "quote_req": "入力・確認・完了の三画面",
-    "quote_design": "path: /complete"
-   },
-   {
     "element": "SCR-001.next",
     "quote_req": "三画面で進める",
     "quote_design": "goto: /confirm"
@@ -35,8 +25,19 @@
     "element": "BTN-101",
     "quote_req": "三画面で進める",
     "quote_design": "goto: /confirm"
+   },
+   {
+    "element": "SCR-002",
+    "quote_req": "入力・確認・完了の三画面",
+    "quote_design": "path: /confirm"
+   },
+   {
+    "element": "SCR-003",
+    "quote_req": "入力・確認・完了の三画面",
+    "quote_design": "path: /complete"
    }
-  ]
+  ],
+  "reason": "入力(/entry)→確認(/confirm)→完了(/complete)の三画面と、入力から確認への遷移が設計されている。確認から完了への遷移はR-310側の要素で担保。"
  },
  {
   "requirement": "R-302",
@@ -55,13 +56,9 @@
     "element": "SCR-001.name",
     "quote_req": "20文字以内",
     "quote_design": "max_length: 20"
-   },
-   {
-    "element": "SCR-001.name",
-    "quote_req": "20文字以内",
-    "quote_design": "氏名は20文字以内で入力してください"
    }
-  ]
+  ],
+  "reason": "必須と最大20文字が設計に一致。空・超過のエラー文言は要求の帰結の範囲。"
  },
  {
   "requirement": "R-303",
@@ -93,33 +90,8 @@
     "quote_req": "同じ日は可とする",
     "quote_design": "name: same_day_ok"
    }
-  ]
- },
- {
-  "requirement": "R-304",
-  "verdict": "unclear",
-  "reviewed_elements": [
-   "LG-101"
   ],
-  "unsupported_elements": [],
-  "evidence": [
-   {
-    "element": "LG-101",
-    "quote_req": "開始日から終了日まで30日以内",
-    "quote_design": "終了日は開始日以後(同日可)。期間は開始日から終了日まで30日以内"
-   },
-   {
-    "element": "LG-101",
-    "quote_req": "30日以内",
-    "quote_design": "name: period_30_ok"
-   },
-   {
-    "element": "LG-101",
-    "quote_req": "30日以内",
-    "quote_design": "name: period_31_ng"
-   }
-  ],
-  "reason": "設計は日数差<=30(1/1→1/31をOK、1/1→2/1をNG)と解釈。要求文は両端を含めて数えるか否かを定めておらず、両端含みなら1/1→1/31は31日でNGになる。解釈が設計側の仮定で、確信が持てない。"
+  "reason": "必須(開始日・終了日)、終了日は開始日以後、同日可が全て設計と一致。LG-101から30日ルールは除かれ、要求を超える要素は無い。"
  },
  {
   "requirement": "R-305",
@@ -132,20 +104,21 @@
   "evidence": [
    {
     "element": "SCR-001",
-    "quote_req": "氏名欄にフォーカスがあり",
+    "quote_req": "氏名欄にフォーカス",
     "quote_design": "initial_focus: '#name'"
    },
    {
     "element": "SCR-001",
     "quote_req": "氏名・利用開始日・利用終了日・次へ・クリアの順に移動できる",
-    "quote_design": "tab_order:"
+    "quote_design": "- '#name'\n- '#start'\n- '#end'\n- '#next'\n- '#reset'"
    },
    {
     "element": "BTN-102",
     "quote_req": "クリア",
     "quote_design": "label: クリア"
    }
-  ]
+  ],
+  "reason": "初期フォーカスとtab_orderが要求の順序と完全に一致。クリアボタンも存在する。"
  },
  {
   "requirement": "R-306",
@@ -160,7 +133,8 @@
     "quote_req": "最初のエラー項目にフォーカスを移す",
     "quote_design": "error_focus: true"
    }
-  ]
+  ],
+  "reason": "error_focusはスキーマ上『エラー時に最初のエラー項目へフォーカス』を意味するフラグであり要求と一致。具体的な項目順の記述は無いが、tab_orderが画面順を与えている。"
  },
  {
   "requirement": "R-307",
@@ -173,7 +147,7 @@
   "evidence": [
    {
     "element": "KEY-001",
-    "quote_req": "Enterキーを押すと確認画面へ進み",
+    "quote_req": "氏名欄でEnterキーを押すと確認画面へ進み",
     "quote_design": "key: Enter"
    },
    {
@@ -191,7 +165,8 @@
     "quote_req": "氏名が消える",
     "quote_design": "value_empty: true"
    }
-  ]
+  ],
+  "reason": "Enter(有効入力時)で/confirmへ、Escで氏名が空になる設計。要求通り。"
  },
  {
   "requirement": "R-308",
@@ -203,20 +178,21 @@
   "evidence": [
    {
     "element": "SCR-002",
-    "quote_req": "入力した氏名",
+    "quote_req": "入力した氏名・開始日・終了日を表示する",
     "quote_design": "from_item: SCR-001.name"
    },
    {
     "element": "SCR-002",
-    "quote_req": "開始日",
+    "quote_req": "入力した氏名・開始日・終了日を表示する",
     "quote_design": "from_item: SCR-001.start"
    },
    {
     "element": "SCR-002",
-    "quote_req": "終了日",
+    "quote_req": "入力した氏名・開始日・終了日を表示する",
     "quote_design": "from_item: SCR-001.end"
    }
-  ]
+  ],
+  "reason": "氏名・開始日・終了日の3項目が入力項目から表示される。過不足なし。"
  },
  {
   "requirement": "R-309",
@@ -242,7 +218,8 @@
     "quote_req": "戻るを押すと",
     "quote_design": "label: 戻る"
    }
-  ]
+  ],
+  "reason": "戻る操作で/entryへ遷移し、restoresで入力内容の保持が明示されている。"
  },
  {
   "requirement": "R-310",
@@ -256,7 +233,7 @@
   "evidence": [
    {
     "element": "SCR-002.commit",
-    "quote_req": "完了画面を表示する",
+    "quote_req": "登録を押すと、完了画面を表示する",
     "quote_design": "goto: /complete"
    },
    {
@@ -265,15 +242,11 @@
     "quote_design": "label: 登録"
    },
    {
-    "element": "BTN-104",
-    "quote_req": "完了画面を表示する",
-    "quote_design": "goto: /complete"
-   },
-   {
     "element": "SCR-003",
-    "quote_req": "完了画面",
+    "quote_req": "完了画面を表示する",
     "quote_design": "name: 登録完了"
    }
-  ]
+  ],
+  "reason": "登録ボタンから/completeへ遷移し、完了画面が定義されている。DB保存等の余計な仕様は無い。"
  }
 ]

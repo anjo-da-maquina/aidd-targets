@@ -132,7 +132,7 @@ screens:
           - {name: bad_name, given: [{item: SCR-001.user_name, value: "a<b"}], expect: {error_selector: "#error-user_name", message: 利用者名に「<」「>」は使用できません}}
           - {name: bad_email, given: [{item: SCR-001.email, value: abc}], expect: {error_selector: "#error-email", message: メールアドレスの形式が正しくありません}}
     actions:
-      - {id: SCR-001.apply, kind: submit_ok, selector: "#apply", goto: /done, enabled_when: {item: SCR-001.agree, value: true}, source: [R-109, R-111]}
+      - {id: SCR-001.apply, kind: submit_ok, selector: "#apply", goto: /done, enabled_when: {item: SCR-001.agree, value: true}, source: [R-100, R-109, R-111]}
   - id: SCR-002
     name: 申請完了
     path: /done

@@ -3,7 +3,8 @@
   "requirement": "R-100",
   "verdict": "consistent",
   "reviewed_elements": [
-   "SCR-001"
+   "SCR-001",
+   "SCR-001.apply"
   ],
   "unsupported_elements": [],
   "evidence": [
@@ -11,9 +12,18 @@
     "element": "SCR-001",
     "quote_req": "備品貸出の申請画面",
     "quote_design": "name: 備品貸出申請"
+   },
+   {
+    "element": "SCR-001.apply",
+    "quote_req": "申請できる",
+    "quote_design": "selector: '#apply'"
+   },
+   {
+    "element": "SCR-001.apply",
+    "quote_req": "申請できる",
+    "quote_design": "kind: submit_ok"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-101",
@@ -26,20 +36,19 @@
    {
     "element": "SCR-001.user_name",
     "quote_req": "必須で20文字以内",
-    "quote_design": "max_length: 20"
-   },
-   {
-    "element": "SCR-001.user_name",
-    "quote_req": "必須",
     "quote_design": "required: true"
    },
    {
     "element": "SCR-001.user_name",
+    "quote_req": "20文字以内",
+    "quote_design": "max_length: 20"
+   },
+   {
+    "element": "SCR-001.user_name",
     "quote_req": "「<」「>」は使用できない",
-    "quote_design": "利用者名に「<」「>」は使用できません"
+    "quote_design": "message: 利用者名に「<」「>」は使用できません"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-102",
@@ -57,10 +66,9 @@
    {
     "element": "SCR-001.email",
     "quote_req": "メールアドレスの形式",
-    "quote_design": "メールアドレスの形式が正しくありません"
+    "quote_design": "message: メールアドレスの形式が正しくありません"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-103",
@@ -77,21 +85,15 @@
    },
    {
     "element": "SCR-001.equip",
-    "quote_req": "ノートPC・モニター・プロジェクター",
-    "quote_design": "label: プロジェクター"
-   },
-   {
-    "element": "SCR-001.equip",
     "quote_req": "初期は未選択",
     "quote_design": "initial: ''"
    },
    {
     "element": "SCR-001.equip",
     "quote_req": "未選択では申請できない",
-    "quote_design": "備品種別を選択してください"
+    "quote_design": "message: 備品種別を選択してください"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-104",
@@ -120,14 +122,8 @@
     "element": "SCR-001.days",
     "quote_req": "数字以外は入力できない",
     "quote_design": "input_control: numeric_only"
-   },
-   {
-    "element": "SCR-001.days",
-    "quote_req": "整数",
-    "quote_design": "when: not_integer"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-105",
@@ -144,16 +140,10 @@
    },
    {
     "element": "SCR-001.receive",
-    "quote_req": "窓口・配送",
-    "quote_design": "label: 配送"
-   },
-   {
-    "element": "SCR-001.receive",
     "quote_req": "初期値は窓口",
     "quote_design": "initial: counter"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-106",
@@ -176,10 +166,9 @@
    {
     "element": "SCR-001.address",
     "quote_req": "表示中は必須",
-    "quote_design": "配送先住所を入力してください"
+    "quote_design": "message: 配送先住所を入力してください"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-107",
@@ -196,16 +185,10 @@
    },
    {
     "element": "SCR-001.accessories",
-    "quote_req": "充電器・ケース",
-    "quote_design": "label: 充電器"
-   },
-   {
-    "element": "SCR-001.accessories",
     "quote_req": "初期は未選択",
     "quote_design": "initial: []"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-108",
@@ -222,16 +205,10 @@
    },
    {
     "element": "SCR-001.dept",
-    "quote_req": "総務・開発・営業",
-    "quote_design": "value: 営業"
-   },
-   {
-    "element": "SCR-001.dept",
     "quote_req": "30文字以内",
     "quote_design": "max_length: 30"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-109",
@@ -244,62 +221,46 @@
   "evidence": [
    {
     "element": "SCR-001.agree",
-    "quote_req": "利用規約への同意にチェック",
-    "quote_design": "label: 利用規約に同意する"
+    "quote_req": "チェックを入れる",
+    "quote_design": "control: checkbox"
    },
    {
     "element": "SCR-001.apply",
-    "quote_req": "チェックを入れるまで、申請ボタンは押せない",
-    "quote_design": "enabled_when:\n  item: SCR-001.agree\n  value: true"
+    "quote_req": "申請ボタンは押せない",
+    "quote_design": "enabled_when:"
    }
-  ],
-  "reason": ""
+  ]
  },
  {
   "requirement": "R-110",
-  "verdict": "unclear",
+  "verdict": "consistent",
   "reviewed_elements": [
    "SCR-001.user_name",
    "SCR-001.email",
    "SCR-001.equip",
    "SCR-001.days",
    "SCR-001.address",
-   "SCR-001.dept"
+   "SCR-001.dept",
+   "LG-001"
   ],
   "unsupported_elements": [],
   "evidence": [
    {
     "element": "SCR-001.user_name",
-    "quote_req": "項目ごとにエラーメッセージを表示",
+    "quote_req": "項目ごとにエラーメッセージ",
     "quote_design": "error_selector: '#error-user_name'"
    },
    {
     "element": "SCR-001.email",
-    "quote_req": "項目ごとにエラーメッセージを表示",
+    "quote_req": "項目ごとにエラーメッセージ",
     "quote_design": "error_selector: '#error-email'"
    },
    {
-    "element": "SCR-001.equip",
-    "quote_req": "項目ごとにエラーメッセージを表示",
-    "quote_design": "error_selector: '#error-equip'"
-   },
-   {
-    "element": "SCR-001.days",
-    "quote_req": "項目ごとにエラーメッセージを表示",
-    "quote_design": "error_selector: '#error-days'"
-   },
-   {
-    "element": "SCR-001.address",
-    "quote_req": "項目ごとにエラーメッセージを表示",
-    "quote_design": "error_selector: '#error-address'"
-   },
-   {
-    "element": "SCR-001.dept",
-    "quote_req": "項目ごとにエラーメッセージを表示",
-    "quote_design": "error_selector: '#error-dept'"
+    "element": "LG-001",
+    "quote_req": "申請しない",
+    "quote_design": "description: 入力が不正な場合は申請されず、申請画面に留まりエラーを表示する"
    }
-  ],
-  "reason": "項目ごとのエラー表示は各項目に定義されているが、「不正入力時は申請しない」ことを明示する設計要素(リンクされた要素内)が無い。申請アクションはsubmit_okのみで、不正時に遷移しない旨の記述が無い。暗黙の前提としては妥当だが、確信までは持てない。"
+  ]
  },
  {
   "requirement": "R-111",
@@ -313,19 +274,13 @@
    {
     "element": "SCR-001.apply",
     "quote_req": "申請に成功したら",
-    "quote_design": "kind: submit_ok"
-   },
-   {
-    "element": "SCR-001.apply",
-    "quote_req": "完了画面を表示する",
     "quote_design": "goto: /done"
    },
    {
     "element": "SCR-002",
-    "quote_req": "完了画面",
+    "quote_req": "完了画面を表示する",
     "quote_design": "name: 申請完了"
    }
-  ],
-  "reason": ""
+  ]
  }
 ]

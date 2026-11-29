@@ -1,0 +1,101 @@
+database:
+  tables:
+    - id: DB-001
+      name: items
+      columns: [code, name, stock, unit]
+      order_by: id
+      initial_rows:
+        - [bolt, ボルト, 100, 個]
+        - [nut, ナット, 50, 個]
+        - [washer, ワッシャー, 5, 個]
+      source: [R-201]
+screens:
+  - id: SCR-001
+    name: 在庫一覧
+    path: /items
+    requires_login: false
+    source: [R-203]
+    tables:
+      - id: TBL-001
+        selector: "#stock"
+        sort: {column: 品名, order: asc}
+        columns: [品名, 在庫数, 単位, 状態]
+        initial_rows:
+          - [ナット, 50, 個, ""]
+          - [ボルト, 100, 個, ""]
+          - [ワッシャー, 5, 個, 要発注]
+        source: [R-201, R-202]
+    buttons:
+      - {id: BTN-001, label: 入出庫登録, selector: "#to_move", expect: {goto: /move}, source: [R-203]}
+  - id: SCR-002
+    name: 入出庫登録
+    path: /move
+    requires_login: false
+    source: [R-204, R-208]
+    initial_focus: "#item"
+    tab_order: ["#item", "#type_in", "#quantity", "#register", "#cancel"]
+    items:
+      - id: SCR-002.item
+        label: 品名
+        control: select
+        selector: "#item"
+        initial: ""
+        options:
+          - {value: "", label: 選択してください}
+          - {value: bolt, label: ボルト}
+          - {value: nut, label: ナット}
+          - {value: washer, label: ワッシャー}
+        sample_valid: nut
+        error_selector: "#error-item"
+        validations:
+          - {when: unselected, message: 品名を選択してください}
+        source: [R-204]
+      - id: SCR-002.type
+        label: 区分
+        control: radio
+        selector: "#type_group"
+        label_selector: "#type_group legend"
+        initial: in
+        options:
+          - {value: in, label: 入庫, selector: "#type_in"}
+          - {value: out, label: 出庫, selector: "#type_out"}
+        sample_valid: in
+        source: [R-204]
+      - id: SCR-002.quantity
+        label: 数量
+        control: number
+        type: number
+        selector: "#quantity"
+        min: 1
+        max: 9999
+        sample_valid: "1"
+        error_selector: "#error-quantity"
+        validations:
+          - {when: empty, message: 数量を入力してください}
+          - {when: below_min, message: 数量は1〜9999の整数で入力してください}
+          - {when: above_max, message: 数量は1〜9999の整数で入力してください}
+          - {when: not_integer, message: 数量は1〜9999の整数で入力してください}
+        source: [R-205]
+    logic_rules:
+      - id: LG-001
+        description: 出庫は在庫数を超えられない。ちょうどは可
+        source: [R-202, R-206]
+        cases:
+          - {name: out_over, given: [{item: SCR-002.item, value: nut}, {item: SCR-002.type, value: out}, {item: SCR-002.quantity, value: "51"}], expect: {error_selector: "#error-quantity", message: 在庫が不足しています}}
+          - {name: out_exact, given: [{item: SCR-002.item, value: nut}, {item: SCR-002.type, value: out}, {item: SCR-002.quantity, value: "50"}], expect: ok}
+          - {name: out_over_washer, given: [{item: SCR-002.item, value: washer}, {item: SCR-002.type, value: out}, {item: SCR-002.quantity, value: "6"}], expect: {error_selector: "#error-quantity", message: 在庫が不足しています}}
+          - name: threshold_exact_10
+            given: [{item: SCR-002.item, value: nut}, {item: SCR-002.type, value: out}, {item: SCR-002.quantity, value: "40"}]
+            expect: ok
+            then: {selector: "#stock", rows: [[ナット, 10, 個, 要発注], [ボルト, 100, 個, ""], [ワッシャー, 5, 個, 要発注]]}
+          - name: threshold_over_11
+            given: [{item: SCR-002.item, value: nut}, {item: SCR-002.type, value: out}, {item: SCR-002.quantity, value: "39"}]
+            expect: ok
+            then: {selector: "#stock", rows: [[ナット, 11, 個, ""], [ボルト, 100, 個, ""], [ワッシャー, 5, 個, 要発注]]}
+          - {name: in_big, given: [{item: SCR-002.item, value: nut}, {item: SCR-002.type, value: in}, {item: SCR-002.quantity, value: "9999"}], expect: ok}
+    actions:
+      - {id: SCR-002.register_out, kind: submit_ok, selector: "#register", goto: /items, input: {"#item": bolt, "#type_group": out, "#quantity": "30"}, db_effect: {query: "SELECT stock FROM items WHERE code='bolt'", before: [[100]], after: [[70]]}, source: [R-207]}
+      - {id: SCR-002.register_in, kind: submit_ok, selector: "#register", goto: /items, input: {"#item": nut, "#type_group": in, "#quantity": "20"}, db_effect: {query: "SELECT stock FROM items WHERE code='nut'", before: [[50]], after: [[70]]}, source: [R-207]}
+    buttons:
+      - {id: BTN-002, label: 登録, selector: "#register", expect: {goto: /items, needs_valid: true}, source: [R-207]}
+      - {id: BTN-003, label: キャンセル, selector: "#cancel", expect: {goto: /items}, source: [R-208]}

@@ -1,0 +1,67 @@
+# AIがAIDDで作った画面設計書。全要素に source(根拠の要求ID)が必須。
+test_accounts:
+  - {user_id: staff, password: pass123}
+screens:
+  - id: SCR-001
+    name: ログイン
+    path: /login
+    is_login: true
+    requires_login: false
+    source: [R-001]
+    items:
+      - {id: SCR-001.user_id, label: ユーザーID, type: text, selector: "#user_id", account_field: user_id, sample_valid: staff, source: [R-001]}
+      - {id: SCR-001.password, label: パスワード, type: password, selector: "#password", account_field: password, sample_valid: pass123, source: [R-001]}
+    actions:
+      - {id: SCR-001.login_ok, kind: login_ok, selector: "#login", goto: /orders, source: [R-003]}
+      - {id: SCR-001.login_fail, kind: login_fail, selector: "#login", error_selector: "#error", message: IDまたはパスワードが違います, source: [R-001]}
+  - id: SCR-002
+    name: 注文一覧
+    path: /orders
+    requires_login: true
+    source: [R-003]
+    rules:
+      - {id: SCR-002.anon, kind: redirect_if_anonymous, to: /login, source: [R-002]}
+    actions:
+      - {id: SCR-002.to_new, kind: navigate, selector: "#new", goto: /orders/new, source: [R-004]}
+  - id: SCR-003
+    name: 新規注文登録
+    path: /orders/new
+    requires_login: true
+    source: [R-004]
+    items:
+      - id: SCR-003.customer_name
+        label: 顧客名
+        type: text
+        selector: "#customer_name"
+        required: true
+        max_length: 30
+        sample_valid: テスト商事
+        error_selector: "#error-customer_name"
+        validations:
+          - {when: empty, message: 顧客名を入力してください}
+          - {when: too_long, message: 顧客名は30文字以内で入力してください}
+        source: [R-005, R-007]
+      - id: SCR-003.quantity
+        label: 数量
+        type: number
+        selector: "#quantity"
+        required: true
+        min: 1
+        max: 999
+        sample_valid: "10"
+        error_selector: "#error-quantity"
+        validations:
+          - {when: empty, message: 数量を入力してください}
+          - {when: below_min, message: 数量は1〜999の整数で入力してください}
+          - {when: above_max, message: 数量は1〜999の整数で入力してください}
+          - {when: not_integer, message: 数量は1〜999の整数で入力してください}
+        source: [R-006, R-007]
+    logic_rules:
+      - id: LG-001
+        description: 不正な入力は登録されず、新規注文登録画面に留まりエラーを表示する
+        source: [R-007]
+        cases:
+          - {name: bad_quantity, given: [{item: SCR-003.quantity, value: "0"}], expect: {error_selector: "#error-quantity", message: 数量は1〜999の整数で入力してください}}
+          - {name: empty_name, given: [{item: SCR-003.customer_name, value: ""}], expect: {error_selector: "#error-customer_name", message: 顧客名を入力してください}}
+    actions:
+      - {id: SCR-003.register, kind: submit_ok, selector: "#register", goto: /orders, input: {"#customer_name": テスト商事, "#quantity": "10"}, expect_text: [テスト商事], source: [R-008]}

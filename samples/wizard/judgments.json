@@ -1,0 +1,279 @@
+[
+ {
+  "requirement": "R-301",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-001",
+   "SCR-001.next",
+   "BTN-101",
+   "SCR-002",
+   "SCR-003"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-001",
+    "quote_req": "入力・確認・完了の三画面",
+    "quote_design": "path: /entry"
+   },
+   {
+    "element": "SCR-002",
+    "quote_req": "入力・確認・完了の三画面",
+    "quote_design": "path: /confirm"
+   },
+   {
+    "element": "SCR-003",
+    "quote_req": "入力・確認・完了の三画面",
+    "quote_design": "path: /complete"
+   },
+   {
+    "element": "SCR-001.next",
+    "quote_req": "三画面で進める",
+    "quote_design": "goto: /confirm"
+   },
+   {
+    "element": "BTN-101",
+    "quote_req": "三画面で進める",
+    "quote_design": "goto: /confirm"
+   }
+  ]
+ },
+ {
+  "requirement": "R-302",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-001.name"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-001.name",
+    "quote_req": "氏名は必須",
+    "quote_design": "required: true"
+   },
+   {
+    "element": "SCR-001.name",
+    "quote_req": "20文字以内",
+    "quote_design": "max_length: 20"
+   },
+   {
+    "element": "SCR-001.name",
+    "quote_req": "20文字以内",
+    "quote_design": "氏名は20文字以内で入力してください"
+   }
+  ]
+ },
+ {
+  "requirement": "R-303",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-001.start",
+   "SCR-001.end",
+   "LG-101"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-001.start",
+    "quote_req": "利用開始日と利用終了日は必須",
+    "quote_design": "required: true"
+   },
+   {
+    "element": "SCR-001.end",
+    "quote_req": "利用開始日と利用終了日は必須",
+    "quote_design": "required: true"
+   },
+   {
+    "element": "LG-101",
+    "quote_req": "終了日は開始日以後でなければならない",
+    "quote_design": "終了日は開始日以後(同日可)"
+   },
+   {
+    "element": "LG-101",
+    "quote_req": "同じ日は可とする",
+    "quote_design": "name: same_day_ok"
+   }
+  ]
+ },
+ {
+  "requirement": "R-304",
+  "verdict": "unclear",
+  "reviewed_elements": [
+   "LG-101"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "LG-101",
+    "quote_req": "開始日から終了日まで30日以内",
+    "quote_design": "終了日は開始日以後(同日可)。期間は開始日から終了日まで30日以内"
+   },
+   {
+    "element": "LG-101",
+    "quote_req": "30日以内",
+    "quote_design": "name: period_30_ok"
+   },
+   {
+    "element": "LG-101",
+    "quote_req": "30日以内",
+    "quote_design": "name: period_31_ng"
+   }
+  ],
+  "reason": "設計は日数差<=30(1/1→1/31をOK、1/1→2/1をNG)と解釈。要求文は両端を含めて数えるか否かを定めておらず、両端含みなら1/1→1/31は31日でNGになる。解釈が設計側の仮定で、確信が持てない。"
+ },
+ {
+  "requirement": "R-305",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-001",
+   "BTN-102"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-001",
+    "quote_req": "氏名欄にフォーカスがあり",
+    "quote_design": "initial_focus: '#name'"
+   },
+   {
+    "element": "SCR-001",
+    "quote_req": "氏名・利用開始日・利用終了日・次へ・クリアの順に移動できる",
+    "quote_design": "tab_order:"
+   },
+   {
+    "element": "BTN-102",
+    "quote_req": "クリア",
+    "quote_design": "label: クリア"
+   }
+  ]
+ },
+ {
+  "requirement": "R-306",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-001"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-001",
+    "quote_req": "最初のエラー項目にフォーカスを移す",
+    "quote_design": "error_focus: true"
+   }
+  ]
+ },
+ {
+  "requirement": "R-307",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "KEY-001",
+   "KEY-002"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "KEY-001",
+    "quote_req": "Enterキーを押すと確認画面へ進み",
+    "quote_design": "key: Enter"
+   },
+   {
+    "element": "KEY-001",
+    "quote_req": "確認画面へ進み",
+    "quote_design": "goto: /confirm"
+   },
+   {
+    "element": "KEY-002",
+    "quote_req": "Escキーを押すと氏名が消える",
+    "quote_design": "key: Escape"
+   },
+   {
+    "element": "KEY-002",
+    "quote_req": "氏名が消える",
+    "quote_design": "value_empty: true"
+   }
+  ]
+ },
+ {
+  "requirement": "R-308",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-002"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-002",
+    "quote_req": "入力した氏名",
+    "quote_design": "from_item: SCR-001.name"
+   },
+   {
+    "element": "SCR-002",
+    "quote_req": "開始日",
+    "quote_design": "from_item: SCR-001.start"
+   },
+   {
+    "element": "SCR-002",
+    "quote_req": "終了日",
+    "quote_design": "from_item: SCR-001.end"
+   }
+  ]
+ },
+ {
+  "requirement": "R-309",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-002.back",
+   "BTN-103"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-002.back",
+    "quote_req": "入力内容が保持された入力画面に戻る",
+    "quote_design": "restores: SCR-001"
+   },
+   {
+    "element": "SCR-002.back",
+    "quote_req": "入力画面に戻る",
+    "quote_design": "goto: /entry"
+   },
+   {
+    "element": "BTN-103",
+    "quote_req": "戻るを押すと",
+    "quote_design": "label: 戻る"
+   }
+  ]
+ },
+ {
+  "requirement": "R-310",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "SCR-002.commit",
+   "BTN-104",
+   "SCR-003"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "SCR-002.commit",
+    "quote_req": "完了画面を表示する",
+    "quote_design": "goto: /complete"
+   },
+   {
+    "element": "BTN-104",
+    "quote_req": "登録を押すと",
+    "quote_design": "label: 登録"
+   },
+   {
+    "element": "BTN-104",
+    "quote_req": "完了画面を表示する",
+    "quote_design": "goto: /complete"
+   },
+   {
+    "element": "SCR-003",
+    "quote_req": "完了画面",
+    "quote_design": "name: 登録完了"
+   }
+  ]
+ }
+]

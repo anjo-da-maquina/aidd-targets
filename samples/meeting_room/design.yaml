@@ -1,0 +1,194 @@
+screens:
+  - id: SCR-001
+    name: 会議室予約
+    path: /reserve
+    requires_login: false
+    source: [R-001, R-003, R-004, R-005, R-006, R-007, R-008]
+    items:
+      - id: SCR-001.emp_no
+        label: 社員番号
+        control: text
+        type: text
+        selector: "#emp_no"
+        required: true
+        sample_valid: "1001"
+        error_selector: "#error-emp_no"
+        validations:
+          - {when: empty, message: 社員番号を入力してください}
+        source: [R-003]
+      - id: SCR-001.name
+        label: 氏名
+        control: text
+        type: text
+        selector: "#name"
+        required: true
+        sample_valid: 山田太郎
+        error_selector: "#error-name"
+        validations:
+          - {when: empty, message: 氏名を入力してください}
+        source: [R-004]
+      - id: SCR-001.room
+        label: 会議室
+        control: select
+        selector: "#room"
+        required: true
+        sample_valid: A
+        error_selector: "#error-room"
+        options:
+          - {value: A, label: A}
+          - {value: B, label: B}
+          - {value: C, label: C}
+        validations:
+          - {when: unselected, message: 会議室を選択してください}
+        source: [R-005, R-002]
+      - id: SCR-001.date
+        label: 日付
+        control: text
+        type: date
+        selector: "#date"
+        required: true
+        sample_valid: "2030-01-15"
+        error_selector: "#error-date"
+        validations:
+          - {when: empty, message: 日付を入力してください}
+          - {name: bad_date, when: bad_format, value: abc, message: 日付を正しく入力してください}
+        source: [R-006]
+      - id: SCR-001.start_time
+        label: 開始時刻
+        control: select
+        selector: "#start_time"
+        required: true
+        sample_valid: "10:00"
+        error_selector: "#error-start_time"
+        options:
+          - {value: "00:00", label: "00:00"}
+          - {value: "00:30", label: "00:30"}
+          - {value: "01:00", label: "01:00"}
+          - {value: "01:30", label: "01:30"}
+          - {value: "02:00", label: "02:00"}
+          - {value: "02:30", label: "02:30"}
+          - {value: "03:00", label: "03:00"}
+          - {value: "03:30", label: "03:30"}
+          - {value: "04:00", label: "04:00"}
+          - {value: "04:30", label: "04:30"}
+          - {value: "05:00", label: "05:00"}
+          - {value: "05:30", label: "05:30"}
+          - {value: "06:00", label: "06:00"}
+          - {value: "06:30", label: "06:30"}
+          - {value: "07:00", label: "07:00"}
+          - {value: "07:30", label: "07:30"}
+          - {value: "08:00", label: "08:00"}
+          - {value: "08:30", label: "08:30"}
+          - {value: "09:00", label: "09:00"}
+          - {value: "09:30", label: "09:30"}
+          - {value: "10:00", label: "10:00"}
+          - {value: "10:30", label: "10:30"}
+          - {value: "11:00", label: "11:00"}
+          - {value: "11:30", label: "11:30"}
+          - {value: "12:00", label: "12:00"}
+          - {value: "12:30", label: "12:30"}
+          - {value: "13:00", label: "13:00"}
+          - {value: "13:30", label: "13:30"}
+          - {value: "14:00", label: "14:00"}
+          - {value: "14:30", label: "14:30"}
+          - {value: "15:00", label: "15:00"}
+          - {value: "15:30", label: "15:30"}
+          - {value: "16:00", label: "16:00"}
+          - {value: "16:30", label: "16:30"}
+          - {value: "17:00", label: "17:00"}
+          - {value: "17:30", label: "17:30"}
+          - {value: "18:00", label: "18:00"}
+          - {value: "18:30", label: "18:30"}
+          - {value: "19:00", label: "19:00"}
+          - {value: "19:30", label: "19:30"}
+          - {value: "20:00", label: "20:00"}
+          - {value: "20:30", label: "20:30"}
+          - {value: "21:00", label: "21:00"}
+          - {value: "21:30", label: "21:30"}
+          - {value: "22:00", label: "22:00"}
+          - {value: "22:30", label: "22:30"}
+          - {value: "23:00", label: "23:00"}
+          - {value: "23:30", label: "23:30"}
+        validations:
+          - {when: unselected, message: 開始時刻を選択してください}
+          - {name: not_30min, when: bad_format, value: "10:15", message: 開始時刻は30分単位で選択してください}
+        source: [R-007, R-009]
+      - id: SCR-001.duration
+        label: 利用時間
+        control: select
+        selector: "#duration"
+        required: true
+        sample_valid: "60"
+        error_selector: "#error-duration"
+        options:
+          - {value: "30", label: 30分}
+          - {value: "60", label: 60分}
+          - {value: "90", label: 90分}
+          - {value: "120", label: 120分}
+        validations:
+          - {when: unselected, message: 利用時間を選択してください}
+          - {name: not_30min, when: bad_format, value: "45", message: 利用時間は30分単位で選択してください}
+          - {name: over_120, when: above_max, value: "150", message: 利用時間は最大120分(2時間)までです}
+        source: [R-008, R-009, R-010]
+    logic_rules:
+      - id: LG-001
+        description: 同じ会議室の同じ時間帯は二重に予約できない。時間帯が1分でも重なる予約は不可。直前の予約の終了時刻ちょうどから始まる予約は可
+        source: [R-011]
+        cases:
+          - {name: first_ok, given: [{item: SCR-001.room, value: A}, {item: SCR-001.date, value: "2030-01-15"}, {item: SCR-001.start_time, value: "10:00"}, {item: SCR-001.duration, value: "60"}], expect: ok}
+          - {name: overlap_ng, given: [{item: SCR-001.room, value: A}, {item: SCR-001.date, value: "2030-01-15"}, {item: SCR-001.start_time, value: "10:30"}, {item: SCR-001.duration, value: "60"}], expect: {error_selector: "#error-start_time", message: その時間帯は既に予約されています}}
+          - {name: adjacent_ok, given: [{item: SCR-001.room, value: A}, {item: SCR-001.date, value: "2030-01-15"}, {item: SCR-001.start_time, value: "11:00"}, {item: SCR-001.duration, value: "30"}], expect: ok}
+          - {name: other_room_ok, given: [{item: SCR-001.room, value: B}, {item: SCR-001.date, value: "2030-01-15"}, {item: SCR-001.start_time, value: "10:00"}, {item: SCR-001.duration, value: "60"}], expect: ok}
+      - id: LG-002
+        description: 1回の予約は最大2時間(120分)まで。120分は可、150分は不可
+        source: [R-010]
+        cases:
+          - {name: max_120_ok, given: [{item: SCR-001.room, value: C}, {item: SCR-001.date, value: "2030-02-01"}, {item: SCR-001.start_time, value: "09:00"}, {item: SCR-001.duration, value: "120"}], expect: ok}
+          - {name: over_150_ng, given: [{item: SCR-001.room, value: C}, {item: SCR-001.date, value: "2030-02-02"}, {item: SCR-001.start_time, value: "09:00"}, {item: SCR-001.duration, value: "150"}], expect: {error_selector: "#error-duration", message: 利用時間は最大120分(2時間)までです}}
+    actions:
+      - {id: SCR-001.submit, kind: submit_ok, selector: "#reserve", goto: /list, source: [R-001]}
+      - {id: SCR-001.to_list, kind: navigate, selector: "#to_list", goto: /list, source: [R-014]}
+    buttons:
+      - {id: BTN-001, label: 予約する, selector: "#reserve", expect: {goto: /list, needs_valid: true}, source: [R-001]}
+  - id: SCR-002
+    name: 予約一覧
+    path: /list
+    requires_login: false
+    source: [R-014, R-012, R-013]
+    items:
+      - id: SCR-002.filter_emp
+        label: 社員番号
+        control: text
+        type: text
+        selector: "#filter_emp"
+        required: false
+        sample_valid: "1001"
+        source: [R-014]
+      - id: SCR-002.cancel_id
+        label: 予約番号
+        control: text
+        type: text
+        selector: "#cancel_id"
+        required: true
+        sample_valid: "1"
+        error_selector: "#error-cancel_id"
+        validations:
+          - {when: empty, message: 予約番号を入力してください}
+          - {name: not_number, when: not_integer, value: abc, message: 予約番号は数字で入力してください}
+        source: [R-012]
+    tables:
+      - {id: TBL-001, selector: "#reservations", columns: [予約番号, 社員番号, 氏名, 会議室, 日付, 開始時刻, 利用時間], initial_rows: [], source: [R-014]}
+    logic_rules:
+      - id: LG-003
+        description: 予約は開始日の前日までなら取り消せる。開始日の当日(および開始日を過ぎた予約)は取り消せない。存在しない予約番号は取り消せない
+        source: [R-012, R-013]
+        cases:
+          - {name: not_found_ng, given: [{item: SCR-002.cancel_id, value: "999999"}], expect: {error_selector: "#error-cancel_id", message: 該当する予約がありません}}
+    actions:
+      - {id: SCR-002.to_reserve, kind: navigate, selector: "#to_reserve", goto: /reserve, source: [R-001]}
+    buttons:
+      - {id: BTN-002, label: 表示, selector: "#search", expect: {stay: true}, source: [R-014]}
+      - {id: BTN-003, label: 取り消す, selector: "#cancel", expect: {stay: true}, source: [R-012, R-013]}
+database:
+  tables:
+    - {id: DB-001, name: reservations, columns: [emp_no, name, room, date, start_time, duration], order_by: id, source: [R-003, R-004, R-005, R-006, R-007, R-008, R-011]}

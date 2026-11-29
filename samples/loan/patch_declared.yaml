@@ -1,0 +1,4 @@
+# パッチ申告: このパッチで意図的に変えた要素
+patch_id: PATCH-001
+changes:
+  - {element: SCR-001.equip, description: 備品種別の項目名を「備品の種類」に変更, requirements: [R-103]}

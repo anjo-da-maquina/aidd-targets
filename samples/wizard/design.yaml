@@ -1,0 +1,83 @@
+screens:
+  - id: SCR-001
+    name: 会員登録
+    path: /entry
+    requires_login: false
+    source: [R-301, R-305, R-306]
+    initial_focus: "#name"
+    tab_order: ["#name", "#start", "#end", "#next", "#reset"]
+    error_focus: true
+    items:
+      - id: SCR-001.name
+        label: 氏名
+        control: text
+        type: text
+        selector: "#name"
+        required: true
+        max_length: 20
+        sample_valid: 山田太郎
+        error_selector: "#error-name"
+        validations:
+          - {when: empty, message: 氏名を入力してください}
+          - {when: too_long, message: 氏名は20文字以内で入力してください}
+        source: [R-302]
+      - id: SCR-001.start
+        label: 利用開始日
+        control: text
+        type: date
+        required: true
+        selector: "#start"
+        sample_valid: "2026-01-01"
+        error_selector: "#error-start"
+        validations:
+          - {when: empty, message: 開始日を入力してください}
+        source: [R-303]
+      - id: SCR-001.end
+        label: 利用終了日
+        control: text
+        type: date
+        required: true
+        selector: "#end"
+        sample_valid: "2026-01-31"
+        error_selector: "#error-end"
+        validations:
+          - {when: empty, message: 終了日を入力してください}
+        source: [R-303]
+    logic_rules:
+      - id: LG-101
+        description: 終了日は開始日以後(同日可)。期間は開始日から終了日まで30日以内
+        source: [R-303, R-304]
+        cases:
+          - {name: end_before_start, given: [{item: SCR-001.start, value: "2026-02-01"}, {item: SCR-001.end, value: "2026-01-31"}], expect: {error_selector: "#error-end", message: 終了日は開始日以後にしてください}}
+          - {name: same_day_ok, given: [{item: SCR-001.start, value: "2026-01-01"}, {item: SCR-001.end, value: "2026-01-01"}], expect: ok}
+          - {name: period_30_ok, given: [{item: SCR-001.start, value: "2026-01-01"}, {item: SCR-001.end, value: "2026-01-31"}], expect: ok}
+          - {name: period_31_ng, given: [{item: SCR-001.start, value: "2026-01-01"}, {item: SCR-001.end, value: "2026-02-01"}], expect: {error_selector: "#error-end", message: 期間は30日以内にしてください}}
+    keys:
+      - {id: KEY-001, key: Enter, target: "#name", fill_valid: true, expect: {goto: /confirm}, source: [R-307]}
+      - {id: KEY-002, key: Escape, target: "#name", type: abc, expect: {value_empty: true}, source: [R-307]}
+    actions:
+      - {id: SCR-001.next, kind: submit_ok, selector: "#next", goto: /confirm, source: [R-301]}
+    buttons:
+      - {id: BTN-101, label: 次へ, selector: "#next", expect: {goto: /confirm, needs_valid: true}, source: [R-301]}
+      - {id: BTN-102, label: クリア, selector: "#reset", expect: {stay: true}, source: [R-305]}
+  - id: SCR-002
+    name: 入力内容の確認
+    path: /confirm
+    flow_from: SCR-001
+    requires_login: false
+    source: [R-301, R-308]
+    displays:
+      - {selector: "#c_name", from_item: SCR-001.name}
+      - {selector: "#c_start", from_item: SCR-001.start}
+      - {selector: "#c_end", from_item: SCR-001.end}
+    actions:
+      - {id: SCR-002.back, kind: back, selector: "#back", goto: /entry, restores: SCR-001, source: [R-309]}
+      - {id: SCR-002.commit, kind: navigate, selector: "#commit", goto: /complete, source: [R-310]}
+    buttons:
+      - {id: BTN-103, label: 戻る, selector: "#back", expect: {goto: /entry}, source: [R-309]}
+      - {id: BTN-104, label: 登録, selector: "#commit", expect: {goto: /complete}, source: [R-310]}
+  - id: SCR-003
+    name: 登録完了
+    path: /complete
+    requires_login: false
+    source: [R-301, R-310]

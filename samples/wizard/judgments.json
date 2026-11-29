@@ -91,7 +91,38 @@
     "quote_design": "name: same_day_ok"
    }
   ],
-  "reason": "必須(開始日・終了日)、終了日は開始日以後、同日可が全て設計と一致。LG-101から30日ルールは除かれ、要求を超える要素は無い。"
+  "reason": "必須、終了日は開始日以後、同日可が設計と一致。LG-101に30日ルールは無く、SCR-001.endのsample_valid(2026-01-30)は開始日sample(2026-01-01)以後で矛盾しない。要求を超える要素は無い。"
+ },
+ {
+  "requirement": "R-304",
+  "verdict": "consistent",
+  "reviewed_elements": [
+   "LG-102"
+  ],
+  "unsupported_elements": [],
+  "evidence": [
+   {
+    "element": "LG-102",
+    "quote_req": "利用期間は開始日から終了日まで30日以内とする",
+    "quote_design": "期間は開始日から終了日まで30日以内"
+   },
+   {
+    "element": "LG-102",
+    "quote_req": "開始日を1日目と数え、終了日を含める",
+    "quote_design": "開始日を1日目と数え終了日を含める"
+   },
+   {
+    "element": "LG-102",
+    "quote_req": "開始日が1月1日なら終了日は1月30日まで",
+    "quote_design": "value: '2026-01-30'"
+   },
+   {
+    "element": "LG-102",
+    "quote_req": "30日以内",
+    "quote_design": "name: period_31_ng"
+   }
+  ],
+  "reason": "開始日を1日目として数える包含計数で、1/1開始なら1/30がOK(30日)、1/31がNG(31日)という境界が要求の例と一致。超過時は #error-end にエラー。要求を超える要素は無い。"
  },
  {
   "requirement": "R-305",

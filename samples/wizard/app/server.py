@@ -66,7 +66,7 @@ class H(BaseHTTPRequestHandler):
         if "start" not in e and "end" not in e:
             s, t = (datetime.date.fromisoformat(f[k]) for k in ("start", "end"))
             if t < s or (t == s and "end_equal" in BUGS): e["end"] = "終了日は開始日以後にしてください"
-            elif (t - s).days > (31 if "period_off" in BUGS else 30): e["end"] = "期間は30日以内にしてください"
+            elif (t - s).days > (30 if "period_off" in BUGS else 29): e["end"] = "期間は30日以内にしてください"
         if e: return self._send(200, entry(e, f))
         STATE.clear(); STATE.update(f)
         self._send(302, headers=[("Location", "/confirm")])

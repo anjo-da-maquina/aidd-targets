@@ -1,6 +1,6 @@
 # aidd-targets
 
-AIDD の関門(`anjo-da-maquina/aidd`)を試すための**テスト対象システム群**。いずれも標準ライブラリのみの小さな Web アプリで、要望(requirements.yaml)・設計書(design.yaml)・実機(app/)を持つ。`BUG` 環境変数で不具合を意図的に混入できる(検査が見抜けるかの確認用)。
+AIDD の検品(`anjo-da-maquina/aidd`)を試すための**テスト対象システム群**。いずれも標準ライブラリのみの小さな Web アプリで、要望(requirements.yaml)・設計書(design.yaml)・実機(app/)を持つ。`BUG` 環境変数で不具合を意図的に混入できる(検査が見抜けるかの確認用)。
 
 | 名前 | 主な観点 |
 |---|---|

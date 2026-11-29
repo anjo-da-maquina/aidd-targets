@@ -1,5 +1,5 @@
 """サンプル対象システム(受発注管理の最小版)。AIDDで作られた実装の代役。
-環境変数 BUG=maxlen,required,redirect,quantity,label で不具合を仕込める(関門2の検出力確認用)。"""
+環境変数 BUG=maxlen,required,redirect,quantity,label で不具合を仕込める(実機検品の検出力確認用)。"""
 import os, sys, html
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs

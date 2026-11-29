@@ -115,9 +115,10 @@
  },
  {
   "requirement": "R-205",
-  "verdict": "unclear",
+  "verdict": "consistent",
   "reviewed_elements": [
-   "SCR-002.quantity"
+   "SCR-002.quantity",
+   "LG-002"
   ],
   "unsupported_elements": [],
   "evidence": [
@@ -135,9 +136,19 @@
     "element": "SCR-002.quantity",
     "quote_req": "エラーメッセージを表示し",
     "quote_design": "message: 数量は1〜9999の整数で入力してください"
+   },
+   {
+    "element": "LG-002",
+    "quote_req": "登録しない",
+    "quote_design": "description: 数量が不正な場合は登録されない(在庫数は変化しない)"
+   },
+   {
+    "element": "LG-002",
+    "quote_req": "不正な場合",
+    "quote_design": "db_after:\n    query: SELECT stock FROM items WHERE code='nut'\n    rows:\n    - - 50"
    }
   ],
-  "reason": "範囲・整数・エラー表示は一致。しかし「登録しない」を保証する要素(不正時にDBが変化しない旨の設計)が紐づいておらず保証が弱い。空欄エラー文言も要求外。確信が持てないためunclear。"
+  "reason": "範囲・整数・エラー表示に加え、LG-002が不正値(0, 10000)でエラー表示かつDB在庫不変(db_after)を確認し「登録しない」を保証。空欄エラー文言は要求外だが不正入力の一種として許容。"
  },
  {
   "requirement": "R-206",

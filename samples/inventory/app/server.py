@@ -1,5 +1,5 @@
 """サンプル対象システム3: 在庫管理(SQLite)。テーブル初期表示・DB初期データ・DB反映・論理チェック・ボタン・Tab順を持つ。
-BUG: off_by_one,no_db_update,low_wrong,sort_wrong,seed_wrong,extra_button,btn_label,tab_order"""
+BUG: register_invalid,off_by_one,no_db_update,low_wrong,sort_wrong,seed_wrong,extra_button,btn_label,tab_order"""
 import os, sys, html, sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
@@ -90,6 +90,8 @@ class H(BaseHTTPRequestHandler):
             if f.get("type") == "out":
                 bad = qty >= stock if "off_by_one" in BUGS else qty > stock
                 if bad: e["quantity"] = "在庫が不足しています"
+        if e and "register_invalid" in BUGS and code in NAMES and q.lstrip("-").isdigit():
+            con.execute("UPDATE items SET stock=stock+? WHERE code=?", (int(q), code)); con.commit()   # 不具合: エラー表示しつつ登録してしまう
         if e: con.close(); return self._send(200, move_page(e, f))
         if "no_db_update" not in BUGS:
             sign = -1 if f.get("type") == "out" else 1

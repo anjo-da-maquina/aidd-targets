@@ -57,12 +57,11 @@ def list_page(emp="", err=None, cancel_val=""):
         rows = c.execute("SELECT id,emp_no,name,room,date,start_time,duration FROM reservations ORDER BY date,start_time,id").fetchall()
     c.close()
     body = "".join("<tr>" + "".join(f"<td>{E(str(x))}</td>" for x in r[:6]) + f"<td>{r[6]}分</td></tr>" for r in rows)
-    return (head("予約一覧") + f"""<p><a id=to_reserve href="/reserve">会議室を予約する</a></p>
-<form method=get action=/list><p><label for=filter_emp>社員番号</label><br>
+    return (head("予約一覧") + f"""<form method=get action=/list><p><label for=filter_emp>社員番号</label><br>
 <input id=filter_emp name=emp type=text value="{E(emp)}"> <button id=search type=submit>表示</button></p></form>
 <table id=reservations border=1><thead><tr><th>予約番号</th><th>社員番号</th><th>氏名</th><th>会議室</th><th>日付</th><th>開始時刻</th><th>利用時間</th></tr></thead>
 <tbody>{body}</tbody></table>
-<form method=post action=/list novalidate><input type=hidden name=emp value="{E(emp)}">
+<form method=post action=/cancel novalidate><input type=hidden name=emp value="{E(emp)}">
 <p><label for=cancel_id>予約番号</label><br><input id=cancel_id name=cancel_id type=text required value="{E(cancel_val)}">
 <div id="error-cancel_id" class=error>{E(err.get('cancel_id', ''))}</div></p>
 <button id=cancel type=submit>取り消す</button></form></body></html>""").encode()
@@ -80,7 +79,7 @@ def validate(f):
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d): raise ValueError
             datetime.date.fromisoformat(d)
         except ValueError:
-            e["date"] = "日付を正しく入力してください"
+            e["date"] = "日付を入力してください"
     t = f.get("start_time", "")
     if not t: e["start_time"] = "開始時刻を選択してください"
     elif t not in TIMES: e["start_time"] = "開始時刻は30分単位で選択してください"
@@ -112,7 +111,7 @@ class H(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0))
         f = {k: v[0] for k, v in parse_qs(self.rfile.read(n).decode(), keep_blank_values=True).items()}
         if self.path == "/reserve": return self.reserve(f)
-        if self.path == "/list": return self.cancel(f)
+        if self.path == "/cancel": return self.cancel(f)
         self._send(404, b"nf")
 
     def reserve(self, f):
@@ -143,8 +142,8 @@ class H(BaseHTTPRequestHandler):
         c = db()
         try:
             r = c.execute("SELECT date FROM reservations WHERE id=?", (int(cid),)).fetchone()
-            if not r: msg = "該当する予約がありません"
-            elif today() >= datetime.date.fromisoformat(r[0]): msg = "開始日の前日までしか取り消せません"
+            if not r: msg = None   # 既に存在しない予約番号は何も起きず一覧へ戻る
+            elif today() >= datetime.date.fromisoformat(r[0]): msg = "当日は取り消せません。取消は開始日の前日までです"
             else:
                 c.execute("DELETE FROM reservations WHERE id=?", (int(cid),)); c.commit(); msg = None
         finally:
@@ -154,4 +153,5 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    db().close()
     ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()

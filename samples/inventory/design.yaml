@@ -77,6 +77,12 @@ screens:
           - {when: not_integer, message: 数量は1〜9999の整数で入力してください}
         source: [R-205]
     logic_rules:
+      - id: LG-002
+        description: 数量が不正な場合は登録されない(在庫数は変化しない)
+        source: [R-205]
+        cases:
+          - {name: bad_zero_not_registered, given: [{item: SCR-002.item, value: nut}, {item: SCR-002.type, value: in}, {item: SCR-002.quantity, value: "0"}], expect: {error_selector: "#error-quantity", message: 数量は1〜9999の整数で入力してください}, db_after: {query: "SELECT stock FROM items WHERE code='nut'", rows: [[50]]}}
+          - {name: bad_10000_not_registered, given: [{item: SCR-002.item, value: nut}, {item: SCR-002.type, value: in}, {item: SCR-002.quantity, value: "10000"}], expect: {error_selector: "#error-quantity", message: 数量は1〜9999の整数で入力してください}, db_after: {query: "SELECT stock FROM items WHERE code='nut'", rows: [[50]]}}
       - id: LG-001
         description: 出庫は在庫数を超えられない。ちょうどは可
         source: [R-202, R-206]

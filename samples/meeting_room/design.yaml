@@ -35,7 +35,7 @@ screens:
     sample_valid: A
     error_selector: '#error-room'
     options:
-    - &id001 {value: '', label: 選択してください}
+    - {value: '', label: 選択してください}
     - {value: A, label: A}
     - {value: B, label: B}
     - {value: C, label: C}
@@ -46,14 +46,16 @@ screens:
   - id: SCR-001.date
     label: 日付
     control: text
-    type: date
+    type: text
     selector: '#date'
     required: true
     sample_valid: '2030-01-15'
     error_selector: '#error-date'
     validations:
     - {when: empty, message: 日付を入力してください}
+    - {name: bad_date, when: bad_format, value: '2030-02-30', message: 日付はYYYY-MM-DD形式の正しい日付で入力してください}
     source: [R-006]
+    placeholder: YYYY-MM-DD
   - id: SCR-001.start_time
     label: 開始時刻
     control: select
@@ -62,7 +64,7 @@ screens:
     sample_valid: '10:00'
     error_selector: '#error-start_time'
     options:
-    - *id001
+    - {value: '', label: 選択してください}
     - {value: '00:00', label: '00:00'}
     - {value: '00:30', label: '00:30'}
     - {value: '01:00', label: '01:00'}
@@ -123,7 +125,7 @@ screens:
     sample_valid: '60'
     error_selector: '#error-duration'
     options:
-    - *id001
+    - {value: '', label: 選択してください}
     - {value: '30', label: 30分}
     - {value: '60', label: 60分}
     - {value: '90', label: 90分}
@@ -199,8 +201,8 @@ screens:
   - id: SCR-001.submit
     kind: submit_ok
     selector: '#reserve'
-    goto: /list
-    source: &id002 [R-003, R-004, R-005, R-006, R-007, R-008, R-014]
+    goto: /reserve
+    source: [R-003, R-004, R-005, R-006, R-007, R-008]
   - id: SCR-001.to_list
     kind: navigate
     selector: '#to_list'
@@ -210,13 +212,13 @@ screens:
   - id: BTN-001
     label: 予約する
     selector: '#reserve'
-    expect: {goto: /list, needs_valid: true}
-    source: *id002
+    expect: {goto: /reserve, needs_valid: true}
+    source: [R-003, R-004, R-005, R-006, R-007, R-008]
 - id: SCR-002
   name: 予約一覧
   path: /list
   requires_login: false
-  source: [R-014, R-012, R-013]
+  source: [R-014]
   items:
   - id: SCR-002.filter_emp
     label: 社員番号
@@ -225,20 +227,8 @@ screens:
     selector: '#filter_emp'
     required: false
     sample_valid: '1001'
+    description: 社員番号で予約を絞り込む。空欄のときは何も表示しない
     source: [R-014]
-  - id: SCR-002.cancel_id
-    label: 予約番号
-    control: text
-    type: text
-    selector: '#cancel_id'
-    required: true
-    sample_valid: '1'
-    error_selector: '#error-cancel_id'
-    validations:
-    - {when: empty, message: 予約番号を入力してください}
-    - {name: not_number, when: not_integer, value: abc, message: 予約番号は数字で入力してください}
-    source: [R-012]
-    description: 予約番号を入力して予約を取り消す
   tables:
   - id: TBL-001
     selector: '#reservations'
@@ -246,34 +236,118 @@ screens:
     initial_rows: []
     source: [R-014]
   logic_rules:
+  - id: LG-005
+    description: 予約一覧は入力した社員番号の予約だけを表示する(他の社員番号の予約は表示しない)。社員番号が空欄のときは何も表示しない
+    source: [R-014]
+    cases:
+    - name: own_only
+      given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',''2030-01-15'',''10:00'',60)', 'INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (2,''2002'',''佐藤花子'',''B'',''2030-01-16'',''13:30'',90)']
+      given:
+      - {item: SCR-002.filter_emp, value: '1001'}
+      expect: ok
+      then:
+        selector: '#reservations'
+        rows:
+        - ['1', '1001', 山田太郎, A, '2030-01-15', '10:00', 60分]
+    - name: other_emp_only
+      given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',''2030-01-15'',''10:00'',60)', 'INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (2,''2002'',''佐藤花子'',''B'',''2030-01-16'',''13:30'',90)']
+      given:
+      - {item: SCR-002.filter_emp, value: '2002'}
+      expect: ok
+      then:
+        selector: '#reservations'
+        rows:
+        - ['2', '2002', 佐藤花子, B, '2030-01-16', '13:30', 90分]
+    - name: empty_shows_nothing
+      given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',''2030-01-15'',''10:00'',60)', 'INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (2,''2002'',''佐藤花子'',''B'',''2030-01-16'',''13:30'',90)']
+      given:
+      - {item: SCR-002.filter_emp, value: ''}
+      expect: ok
+      then:
+        selector: '#reservations'
+        rows: []
+    - name: unknown_emp_nothing
+      given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',''2030-01-15'',''10:00'',60)', 'INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (2,''2002'',''佐藤花子'',''B'',''2030-01-16'',''13:30'',90)']
+      given:
+      - {item: SCR-002.filter_emp, value: '9999'}
+      expect: ok
+      then:
+        selector: '#reservations'
+        rows: []
+  actions:
+  - id: SCR-002.search
+    kind: submit_ok
+    selector: '#search'
+    goto: /list
+    source: [R-014]
+  - id: SCR-002.to_cancel
+    kind: navigate
+    selector: '#to_cancel'
+    goto: /cancel
+    source: [R-012]
+  buttons:
+  - id: BTN-002
+    label: 表示
+    selector: '#search'
+    expect: {goto: /list}
+    source: [R-014]
+- id: SCR-003
+  name: 予約取消
+  path: /cancel
+  requires_login: false
+  source: [R-012, R-013]
+  items:
+  - id: SCR-003.cancel_id
+    label: 予約番号
+    control: text
+    type: text
+    selector: '#cancel_id'
+    required: true
+    sample_valid: '1'
+    error_selector: '#error-cancel_id'
+    description: 予約一覧に表示される予約番号を入力して予約を取り消す
+    validations:
+    - {when: empty, message: 予約番号を入力してください}
+    - {name: not_number, when: not_integer, value: abc, message: 予約番号は数字で入力してください}
+    source: [R-012]
+  logic_rules:
   - id: LG-003
-    description: 予約は開始時刻の前日までなら取り消せる(開始日の前日は取り消せる。ずっと先の日付の予約も取り消せる)。取り消した予約は予約一覧から消える
+    description: 予約は開始時刻の前日までなら取り消せる(日付単位。予約日の前日の終わりまで取消可で、予約日の0時以降は取消不可。ずっと先の日付の予約も取り消せる)。存在しない予約番号は取り消せない。取り消した予約はDBから実際に削除される
     source: [R-012]
     cases:
     - name: day_before_ok
       given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',date(''now'',''localtime'',''+1 day''),''10:00'',60)']
       given:
-      - {item: SCR-002.cancel_id, value: '1'}
+      - {item: SCR-003.cancel_id, value: '1'}
       expect: ok
-      then:
-        selector: '#reservations'
+      db_after:
+        query: SELECT id FROM reservations
         rows: []
     - name: far_future_ok
       given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',''2099-12-31'',''10:00'',60)']
       given:
-      - {item: SCR-002.cancel_id, value: '1'}
+      - {item: SCR-003.cancel_id, value: '1'}
       expect: ok
-      then:
-        selector: '#reservations'
+      db_after:
+        query: SELECT id FROM reservations
         rows: []
+    - name: not_found_ng
+      given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',''2099-12-31'',''10:00'',60)']
+      given:
+      - {item: SCR-003.cancel_id, value: '999'}
+      expect: {error_selector: '#error-cancel_id', message: 該当する予約がありません}
+      db_after:
+        query: SELECT id FROM reservations
+        rows:
+        - [1]
   - id: LG-004
-    description: 予約は当日は取り消せない(開始日が今日の予約は取り消せず、開始日を過ぎた予約も取り消せない)。取り消せない場合は予約が残り、エラーを表示する
+    description: 予約は当日は取り消せない(予約日の0時以降は取消不可)。予約日が今日の予約は「当日は取り消せません。取消は開始日の前日までです」、予約日を過ぎた予約は「開始日を過ぎた予約は取り消せません」と表示する。取り消せない場合は予約が残り、エラーを表示して画面に留まる
     source: [R-013]
     cases:
     - name: same_day_ng
       given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',date(''now'',''localtime''),''10:00'',60)']
       given:
-      - {item: SCR-002.cancel_id, value: '1'}
+      - {item: SCR-003.cancel_id, value: '1'}
       expect: {error_selector: '#error-cancel_id', message: 当日は取り消せません。取消は開始日の前日までです}
       db_after:
         query: SELECT id FROM reservations
@@ -282,30 +356,28 @@ screens:
     - name: past_ng
       given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',''2000-01-01'',''10:00'',60)']
       given:
-      - {item: SCR-002.cancel_id, value: '1'}
-      expect: {error_selector: '#error-cancel_id', message: 当日は取り消せません。取消は開始日の前日までです}
+      - {item: SCR-003.cancel_id, value: '1'}
+      expect: {error_selector: '#error-cancel_id', message: 開始日を過ぎた予約は取り消せません}
       db_after:
         query: SELECT id FROM reservations
         rows:
         - [1]
   actions:
-  - id: SCR-002.cancel
+  - id: SCR-003.cancel
     kind: submit_ok
     selector: '#cancel'
-    goto: /list
+    goto: /cancel
     input: {'#cancel_id': '1'}
+    given_db: ['INSERT INTO reservations (id,emp_no,name,room,date,start_time,duration) VALUES (1,''1001'',''山田太郎'',''A'',''2099-12-31'',''10:00'',60)']
     source: [R-012, R-013]
+    description: 取消ボタンを押すと予約番号を /cancel/submit に送信する。取消に成功すると取消画面 /cancel に戻る(失敗時は /cancel/submit に留まりエラーを表示する)
   buttons:
-  - id: BTN-002
-    label: 表示
-    selector: '#search'
-    expect: {stay: true}
-    source: [R-014]
   - id: BTN-003
     label: 取り消す
     selector: '#cancel'
-    expect: {goto: /list, needs_valid: true}
+    expect: {goto: /cancel/submit}
     source: [R-012, R-013]
+    description: 押すと予約番号を /cancel/submit に送信する。検査時は予約が存在しないため失敗側となり、/cancel/submit に留まって「該当する予約がありません」を表示する(取消成功時は /cancel に戻る。SCR-003.cancel を参照)
 database:
   tables:
   - id: DB-001

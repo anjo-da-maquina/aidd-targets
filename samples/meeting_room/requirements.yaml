@@ -10,11 +10,16 @@ requirements:
   - {id: R-009, text: 利用は30分単位とする}
   - {id: R-010, text: 1回の予約は最大2時間(120分)までとする}
   - {id: R-011, text: 同じ会議室の同じ時間帯は二重に予約できない}
-  - {id: R-012, text: 予約は開始時刻の前日までなら取り消せる}
+  - id: R-012
+    text: 予約は開始時刻の前日までなら取り消せる(日付単位。予約日の前日の終わりまで取消可で、予約日の0時以降は取消不可)
+    ambiguous: true
+    resolution: {status: clarified, by: 依頼者(人間), note: "日付単位と決定。2026-11-29"}
   - {id: R-013, text: 予約は当日は取り消せない}
   - id: R-014
-    text: 予約一覧では自分の予約が確認できる
+    text: 予約一覧では自分の予約が確認できる(社員番号で絞り込む。社員番号が空欄のときは何も表示しない)
     ambiguous: true
+    resolution: {status: clarified, by: 依頼者(人間), note: "社員番号で絞り込み、空欄は何も表示しない。2026-11-29"}
   - id: R-015
     text: 画面は使いやすくする
     ambiguous: true
+    resolution: {status: out_of_scope, by: 依頼者(人間), note: "基準を決められないため対象外。2026-11-29"}

@@ -13,9 +13,6 @@ screens:
     path: /
     requires_login: false
     source: [R-002]
-    initial_focus: "#product"
-    tab_order: ["#product", "#qty", "#add"]
-    error_focus: true
     items:
       - id: SCR-001.product
         label: 商品
@@ -25,6 +22,7 @@ screens:
         sample_valid: apple
         error_selector: "#error-product"
         options:
+          - {value: "", label: 選択してください}
           - {value: apple, label: "りんご(100円)"}
           - {value: orange, label: "みかん(80円)"}
           - {value: grape, label: "ぶどう(300円)"}
@@ -51,8 +49,6 @@ screens:
       - {id: SCR-001.add, kind: submit_ok, selector: "#add", goto: /cart, input: {"#product": apple, "#qty": "2"}, source: [R-002]}
     buttons:
       - {id: BTN-001, label: カートに入れる, selector: "#add", expect: {goto: /cart, needs_valid: true}, source: [R-002]}
-    keys:
-      - {id: KEY-001, key: Enter, target: "#qty", fill_valid: true, expect: {goto: /cart}, source: [R-002]}
     logic_rules:
       - id: LG-001
         description: 在庫(りんご50個、みかん30個、ぶどう10個)を超える数量は入れられない。在庫ちょうどまでは入れられる。

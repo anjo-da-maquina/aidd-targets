@@ -1,0 +1,140 @@
+database:
+  tables:
+    - id: DB-001
+      name: items
+      columns: [name, stock]
+      order_by: id
+      initial_rows: [[りんご, 50], [みかん, 30], [ぶどう, 10]]
+      source: [R-001, R-010]
+
+screens:
+  - id: SCR-001
+    name: 商品注文
+    path: /
+    requires_login: false
+    source: [R-002]
+    initial_focus: "#product"
+    tab_order: ["#product", "#qty", "#add"]
+    error_focus: true
+    items:
+      - id: SCR-001.product
+        label: 商品
+        control: select
+        selector: "#product"
+        required: true
+        sample_valid: apple
+        error_selector: "#error-product"
+        options:
+          - {value: apple, label: "りんご(100円)"}
+          - {value: orange, label: "みかん(80円)"}
+          - {value: grape, label: "ぶどう(300円)"}
+        validations:
+          - {when: unselected, message: 商品を選択してください}
+        source: [R-001, R-002]
+      - id: SCR-001.qty
+        label: 数量
+        control: number
+        type: number
+        selector: "#qty"
+        required: true
+        min: 1
+        max: 99
+        sample_valid: "2"
+        error_selector: "#error-qty"
+        validations:
+          - {when: empty, message: 数量を入力してください}
+          - {when: below_min, value: "0", message: 数量は1以上で入力してください}
+          - {when: above_max, value: "100", message: 数量は99以下で入力してください}
+          - {when: not_integer, value: "1.5", message: 数量は整数で入力してください}
+        source: [R-002, R-003]
+    actions:
+      - {id: SCR-001.add, kind: submit_ok, selector: "#add", goto: /cart, input: {"#product": apple, "#qty": "2"}, source: [R-002]}
+    buttons:
+      - {id: BTN-001, label: カートに入れる, selector: "#add", expect: {goto: /cart, needs_valid: true}, source: [R-002]}
+    keys:
+      - {id: KEY-001, key: Enter, target: "#qty", fill_valid: true, expect: {goto: /cart}, source: [R-002]}
+    logic_rules:
+      - id: LG-001
+        description: 在庫(りんご50個、みかん30個、ぶどう10個)を超える数量は入れられない。在庫ちょうどまでは入れられる。
+        source: [R-010, R-011]
+        cases:
+          - name: apple_over
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "51"}]
+            expect: {error_selector: "#error-qty", message: 在庫を超える数量は入れられません}
+            db_after: {query: "SELECT name, stock FROM items ORDER BY id", rows: [[りんご, 50], [みかん, 30], [ぶどう, 10]]}
+          - name: apple_exact
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "50"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[りんご, "100円", 50, "5,000円", 削除]]}
+          - name: orange_over
+            given: [{item: SCR-001.product, value: orange}, {item: SCR-001.qty, value: "31"}]
+            expect: {error_selector: "#error-qty", message: 在庫を超える数量は入れられません}
+            db_after: {query: "SELECT name, stock FROM items ORDER BY id", rows: [[りんご, 50], [みかん, 30], [ぶどう, 10]]}
+          - name: orange_exact
+            given: [{item: SCR-001.product, value: orange}, {item: SCR-001.qty, value: "30"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[みかん, "80円", 30, "2,400円", 削除]]}
+          - name: grape_over
+            given: [{item: SCR-001.product, value: grape}, {item: SCR-001.qty, value: "11"}]
+            expect: {error_selector: "#error-qty", message: 在庫を超える数量は入れられません}
+            db_after: {query: "SELECT name, stock FROM items ORDER BY id", rows: [[りんご, 50], [みかん, 30], [ぶどう, 10]]}
+          - name: grape_exact
+            given: [{item: SCR-001.product, value: grape}, {item: SCR-001.qty, value: "10"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[ぶどう, "300円", 10, "3,000円", 削除]]}
+      - id: LG-002
+        description: 合計金額は小計の合計に消費税10%を加えた額で、端数は切り捨てる。
+        source: [R-005, R-006]
+        cases:
+          - name: tax_grape10
+            given: [{item: SCR-001.product, value: grape}, {item: SCR-001.qty, value: "10"}]
+            expect: ok
+            then: {selector: "#summary", rows: [[合計金額, "3,300円"], [送料, "500円"]]}
+          - name: tax_orange30
+            given: [{item: SCR-001.product, value: orange}, {item: SCR-001.qty, value: "30"}]
+            expect: ok
+            then: {selector: "#summary", rows: [[合計金額, "2,640円"], [送料, "500円"]]}
+      - id: LG-003
+        description: 合計金額が5,000円以上のときは送料0円、5,000円未満のときは送料500円とする。
+        source: [R-007, R-008]
+        cases:
+          - name: below_5000
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "45"}]
+            expect: ok
+            then: {selector: "#summary", rows: [[合計金額, "4,950円"], [送料, "500円"]]}
+          - name: over_5000
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "46"}]
+            expect: ok
+            then: {selector: "#summary", rows: [[合計金額, "5,060円"], [送料, "0円"]]}
+
+  - id: SCR-002
+    name: カート
+    path: /cart
+    requires_login: false
+    flow_from: SCR-001
+    source: [R-004]
+    tables:
+      - {id: TBL-001, selector: "#cart", columns: [商品名, 単価, 数量, 小計, 操作], initial_rows: [[りんご, "100円", 2, "200円", 削除]], source: [R-004]}
+      - {id: TBL-002, selector: "#summary", columns: [項目, 金額], initial_rows: [[合計金額, "220円"], [送料, "500円"]], source: [R-005, R-007, R-008]}
+    actions:
+      - {id: SCR-002.delete, kind: submit_ok, selector: "#delete_apple", goto: /cart, source: [R-009]}
+      - {id: SCR-002.continue, kind: navigate, selector: "#continue", goto: /, source: [R-002]}
+      - id: SCR-002.order
+        kind: submit_ok
+        selector: "#order"
+        goto: /complete
+        db_effect: {query: "SELECT stock FROM items WHERE name='りんご'", before: [[50]], after: [[48]]}
+        source: [R-012]
+    buttons:
+      - {id: BTN-002, label: 削除, selector: "#delete_apple", expect: {stay: true}, source: [R-009]}
+      - {id: BTN-003, label: 注文を確定する, selector: "#order", expect: {goto: /complete}, source: [R-012]}
+
+  - id: SCR-003
+    name: 注文確定
+    path: /complete
+    requires_login: false
+    flow_from: SCR-002
+    source: [R-013]
+    tables:
+      - {id: TBL-003, selector: "#order_items", columns: [商品名, 単価, 数量, 小計], initial_rows: [[りんご, "100円", 2, "200円"]], source: [R-013]}
+      - {id: TBL-004, selector: "#order_summary", columns: [項目, 金額], initial_rows: [[合計金額, "220円"], [送料, "500円"], [支払総額, "720円"]], source: [R-014]}

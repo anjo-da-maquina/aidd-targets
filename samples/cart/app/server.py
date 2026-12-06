@@ -143,14 +143,14 @@ def lines_table(table_id, lines, with_delete):
             % (table_id, head, "".join(rows)))
 
 
-def summary_table(table_id, lines, with_payment):
-    if not lines:
-        return ('<table id="%s"><thead><tr><th>項目</th><th>金額</th></tr></thead>'
-                '<tbody></tbody></table>' % table_id)
+def summary_table(table_id, lines, payment_only):
+    """カート: 合計金額・送料(R-005〜R-008)。注文確定: 支払総額のみ(R-014)。
+    カートが空でも規則どおり再計算する(合計金額0円、5,000円未満なので送料500円)。"""
     total, shipping, payment = totals(lines)
-    rows = [("合計金額", total), ("送料", shipping)]
-    if with_payment:
-        rows.append(("支払総額", payment))
+    if payment_only:
+        rows = [("支払総額", payment)]
+    else:
+        rows = [("合計金額", total), ("送料", shipping)]
     body = "".join("<tr><td>%s</td><td>%s</td></tr>" % (k, yen(v)) for k, v in rows)
     return ('<table id="%s"><thead><tr><th>項目</th><th>金額</th></tr></thead>'
             '<tbody>%s</tbody></table>' % (table_id, body))
@@ -162,7 +162,6 @@ def cart_page(lines, err_order=""):
 %s
 %s
 <span id="error-order" class="error" role="alert">%s</span>
-<p><a id="continue" href="/">商品を追加する</a></p>
 <form method="post" action="/order">
 <button type="submit" id="order">注文を確定する</button>
 </form>""" % (empty, lines_table("cart", lines, True),

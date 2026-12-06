@@ -4,13 +4,14 @@
     "verdict": "consistent",
     "reviewed_elements": [
       "SCR-001.product",
+      "LG-004",
       "DB-001"
     ],
     "unsupported_elements": [],
     "evidence": [
       {
         "element": "SCR-001.product",
-        "quote_req": "りんご(100円)、みかん(80円)、ぶどう(300円)",
+        "quote_req": "りんご(100円)、みかん(80円)、ぶどう(300円)の3つ",
         "quote_design": "label: りんご(100円)"
       },
       {
@@ -24,34 +25,34 @@
         "quote_design": "label: ぶどう(300円)"
       },
       {
+        "element": "LG-004",
+        "quote_req": "りんご(100円)、みかん(80円)、ぶどう(300円)の3つ",
+        "quote_design": "商品はりんご(100円)、みかん(80円)、ぶどう(300円)の3つ"
+      },
+      {
         "element": "DB-001",
-        "quote_req": "商品は、りんご",
+        "quote_req": "りんご",
         "quote_design": "- - りんご"
       }
     ],
-    "reason": "3商品と単価が要求と一致。DB-001の在庫値はR-010の根拠で、R-001に対する余計な追加ではない。"
+    "reason": "3商品と単価が要求と一致し、LG-004の事例も各単価と一致。先頭の『選択してください』は未選択用でLG-004が商品から除外。DB-001の在庫値はR-010根拠。"
   },
   {
     "requirement": "R-002",
-    "verdict": "inconsistent",
+    "verdict": "consistent",
     "reviewed_elements": [
       "SCR-001",
       "SCR-001.product",
       "SCR-001.qty",
       "SCR-001.add",
-      "KEY-001",
-      "BTN-001",
-      "SCR-002.continue"
+      "BTN-001"
     ],
-    "unsupported_elements": [
-      "KEY-001",
-      "SCR-002.continue"
-    ],
+    "unsupported_elements": [],
     "evidence": [
       {
         "element": "SCR-001",
         "quote_req": "カートに入れられる",
-        "quote_design": "path: /"
+        "quote_design": "name: 商品注文"
       },
       {
         "element": "SCR-001.product",
@@ -72,25 +73,16 @@
         "element": "BTN-001",
         "quote_req": "カートに入れられる",
         "quote_design": "label: カートに入れる"
-      },
-      {
-        "element": "KEY-001",
-        "quote_req": "数量を入力して",
-        "quote_design": "key: Enter"
-      },
-      {
-        "element": "SCR-002.continue",
-        "quote_req": "カートに入れられる",
-        "quote_design": "goto: /"
       }
     ],
-    "reason": "選択・数量入力・カート遷移は満たす。しかしKEY-001(数量欄のEnterで送信)とSCR-002.continue(カートから商品注文画面へ戻る導線)は要求文に無い挙動の追加。さらにSCR-001のinitial_focus/tab_order/error_focusも要求に無い仕様。"
+    "reason": "商品選択・数量入力・カートへ入れる操作と/cart遷移のみで、前回あったEnterキー・継続導線・フォーカス指定は消えており、要求を超える要素は無い。"
   },
   {
     "requirement": "R-003",
     "verdict": "consistent",
     "reviewed_elements": [
-      "SCR-001.qty"
+      "SCR-001.qty",
+      "LG-005"
     ],
     "unsupported_elements": [],
     "evidence": [
@@ -108,13 +100,18 @@
         "element": "SCR-001.qty",
         "quote_req": "整数",
         "quote_design": "message: 数量は整数で入力してください"
+      },
+      {
+        "element": "LG-005",
+        "quote_req": "数量は1〜99の整数とする",
+        "quote_design": "数量の上限99(R-003)"
       }
     ],
-    "reason": "min 1 / max 99 と非整数の拒否が要求と一致。範囲外・小数・空の拒否はいずれも要求の保証の範囲内。"
+    "reason": "1〜99・整数の保証が一致。LG-005の99受理/100拒否の事例も要求どおり。範囲検査を在庫検査より先にするという優先順は要求に明記が無い設計上の補足だが、要求の保証を弱めてはいない。"
   },
   {
     "requirement": "R-004",
-    "verdict": "unclear",
+    "verdict": "consistent",
     "reviewed_elements": [
       "SCR-002",
       "TBL-001"
@@ -145,20 +142,16 @@
         "element": "TBL-001",
         "quote_req": "小計",
         "quote_design": "- 小計"
-      },
-      {
-        "element": "TBL-001",
-        "quote_req": "一覧で表示する",
-        "quote_design": "- 操作"
       }
     ],
-    "reason": "4列は要求と一致するが、TBL-001は列『操作』と行値『削除』を含み、R-004は根拠にしていない(R-009由来のはずがsourceはR-004のみ)。要求に無い列が付いており、根拠の付け方が不整合のため確定できない。"
+    "reason": "4列が一致。『操作』列はsourceにR-009が付き、削除要求の根拠が正しく示されている。"
   },
   {
     "requirement": "R-005",
     "verdict": "consistent",
     "reviewed_elements": [
       "LG-002",
+      "SCR-002.delete",
       "TBL-002"
     ],
     "unsupported_elements": [],
@@ -169,9 +162,9 @@
         "quote_design": "合計金額は小計の合計に消費税10%を加えた額"
       },
       {
-        "element": "LG-002",
-        "quote_req": "消費税10%",
-        "quote_design": "value: grape"
+        "element": "SCR-002.delete",
+        "quote_req": "合計金額は、小計の合計に消費税10%を加えた額",
+        "quote_design": "- 0円"
       },
       {
         "element": "TBL-002",
@@ -179,7 +172,7 @@
         "quote_design": "- - 合計金額"
       }
     ],
-    "reason": "LG-002の記述と事例(ぶどう10個=3,000円→3,300円、みかん30個=2,400円→2,640円、TBL-002初期値りんご2個=200円→220円)が小計合計×1.1と一致。送料行はR-007/R-008の根拠。"
+    "reason": "3,000→3,300、2,400→2,640、200→220、全削除後0円(0×1.1)といずれも要求と一致。送料行はR-007/R-008根拠。"
   },
   {
     "requirement": "R-006",
@@ -195,7 +188,7 @@
         "quote_design": "端数は切り捨てる"
       }
     ],
-    "reason": "LG-002が端数切り捨てを明記。全商品単価が10円の倍数のため端数は実際には発生せず、検証事例が端数ケースを持たないのは構造上の帰結。"
+    "reason": "LG-002が端数切り捨てを明記。全単価が10円の倍数のため端数は実際には発生しない。"
   },
   {
     "requirement": "R-007",
@@ -222,13 +215,14 @@
         "quote_design": "- - 送料"
       }
     ],
-    "reason": "5,000円以上で送料0円。事例(りんご46個=5,060円→送料0円)も一致。"
+    "reason": "5,000円以上で送料0円。事例(りんご46個=5,060円)も一致。"
   },
   {
     "requirement": "R-008",
     "verdict": "consistent",
     "reviewed_elements": [
       "LG-003",
+      "SCR-002.delete",
       "TBL-002"
     ],
     "unsupported_elements": [],
@@ -239,9 +233,9 @@
         "quote_design": "5,000円未満のときは送料500円とする"
       },
       {
-        "element": "LG-003",
+        "element": "SCR-002.delete",
         "quote_req": "送料を500円とする",
-        "quote_design": "- 4,950円"
+        "quote_design": "- 500円"
       },
       {
         "element": "TBL-002",
@@ -249,13 +243,14 @@
         "quote_design": "- 500円"
       }
     ],
-    "reason": "5,000円未満で送料500円。事例(りんご45個=4,950円→送料500円)も一致。"
+    "reason": "5,000円未満で送料500円。事例(4,950円→500円)と、全削除後(合計0円)に送料500円も要求の文面どおり。"
   },
   {
     "requirement": "R-009",
-    "verdict": "unclear",
+    "verdict": "consistent",
     "reviewed_elements": [
       "SCR-002.delete",
+      "TBL-001",
       "BTN-002"
     ],
     "unsupported_elements": [],
@@ -268,26 +263,27 @@
       {
         "element": "SCR-002.delete",
         "quote_req": "カートから商品を削除できる",
-        "quote_design": "goto: /cart"
+        "quote_design": "rows: []"
+      },
+      {
+        "element": "TBL-001",
+        "quote_req": "カートから商品を削除できる",
+        "quote_design": "- 操作"
       },
       {
         "element": "BTN-002",
         "quote_req": "削除できる",
         "quote_design": "label: 削除"
-      },
-      {
-        "element": "BTN-002",
-        "quote_req": "削除できる",
-        "quote_design": "stay: true"
       }
     ],
-    "reason": "削除ボタンと/cartへの遷移はあるが、削除後に当該商品が一覧から消える・合計が再計算される等の結果を設計が一切保証していない(thenの行検証なし、移動先もstayと/cartで表現が割れている)。保証が弱く、削除できることを確認できない。"
+    "reason": "削除後に#cartが空になり合計が再計算される結果が明示され、前回の保証不足は解消。"
   },
   {
     "requirement": "R-010",
-    "verdict": "unclear",
+    "verdict": "consistent",
     "reviewed_elements": [
       "LG-001",
+      "LG-005",
       "DB-001"
     ],
     "unsupported_elements": [],
@@ -296,6 +292,11 @@
         "element": "LG-001",
         "quote_req": "在庫は、りんご50個、みかん30個、ぶどう10個とする",
         "quote_design": "在庫(りんご50個、みかん30個、ぶどう10個)"
+      },
+      {
+        "element": "LG-005",
+        "quote_req": "在庫は",
+        "quote_design": "初期在庫はどの商品も99未満"
       },
       {
         "element": "DB-001",
@@ -313,7 +314,34 @@
         "quote_design": "- - ぶどう"
       }
     ],
-    "reason": "在庫数値(50/30/10)はDB-001・LG-001と一致。ただしLG-001は『在庫超過は入れられない』挙動とエラー文言『在庫を超える数量は入れられません』を含み、これはR-010の文面に無くR-011(曖昧・resolution無し)に依存する。R-010としては確定できない。"
+    "reason": "在庫50/30/10がDB-001・LG-001と一致。超過拒否の挙動はR-011(決定済み)根拠。"
+  },
+  {
+    "requirement": "R-011",
+    "verdict": "unclear",
+    "reviewed_elements": [
+      "LG-001",
+      "LG-005"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "LG-001",
+        "quote_req": "在庫を超える数量は入れられない",
+        "quote_design": "を超える数量は入れられない"
+      },
+      {
+        "element": "LG-001",
+        "quote_req": "在庫を超える数量は入れられない",
+        "quote_design": "判定はカート内の同一商品の累計(すでにカートにある数量+今回の数量)で行い"
+      },
+      {
+        "element": "LG-005",
+        "quote_req": "在庫を超える数量は入れられない",
+        "quote_design": "範囲内でも在庫を超えるときは在庫のエラーとする"
+      }
+    ],
+    "reason": "決定済みの解釈(カート内同一商品の累計)は LG-001 の説明文に書かれ文面上は一致する。しかし全事例が『カートが空の状態から1回入れる場合』で、累計(2回目以降の追加で超過/ちょうど)を具体化する事例も、同一商品の再追加時にカート行が合算されるか・拒否時にカートが不変かの規定も無い。決定の核心部分が説明文のみで保証が確認できないため確定しない。"
   },
   {
     "requirement": "R-012",
@@ -335,11 +363,11 @@
         "quote_design": "label: 注文を確定する"
       }
     ],
-    "reason": "注文確定(#order)で/completeへ遷移し、りんご在庫50→48(カートの2個分)が減る。要求に合致。"
+    "reason": "注文確定で/completeへ遷移し、りんご在庫50→48(カートの2個分)。"
   },
   {
     "requirement": "R-013",
-    "verdict": "unclear",
+    "verdict": "consistent",
     "reviewed_elements": [
       "SCR-003",
       "TBL-003"
@@ -362,6 +390,27 @@
         "quote_design": "- 小計"
       }
     ],
-    "reason": "注文確定画面に注文明細表はあるが、『注文内容』の範囲を4列に限定し合計金額・送料を表示しない点は要求文に無い仮定。要求が合計等を含むか不明で、設計の解釈が妥当か確定できない。"
+    "reason": "注文確定画面に注文明細(商品名・単価・数量・小計)を表示。金額の総額はR-014が別要素で担う。"
+  },
+  {
+    "requirement": "R-014",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "TBL-004"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "TBL-004",
+        "quote_req": "注文確定の画面に、支払総額を表示する",
+        "quote_design": "- 支払総額"
+      },
+      {
+        "element": "TBL-004",
+        "quote_req": "支払総額",
+        "quote_design": "- 720円"
+      }
+    ],
+    "reason": "決定済みの解釈(合計金額税込+送料)に対し、初期例が200円→220円+送料500円=720円で一致。ただし規則自体は初期行の値でのみ示され、送料無料時の支払総額を示す事例は無い。"
   }
 ]

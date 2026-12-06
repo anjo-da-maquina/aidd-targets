@@ -45,13 +45,17 @@ screens:
           - {when: above_max, value: "100", message: 数量は99以下で入力してください}
           - {when: not_integer, value: "1.5", message: 数量は整数で入力してください}
         source: [R-002, R-003]
+    # 数量の範囲(1〜99)の検査を先に行い、範囲内の数量に対して在庫(累計)の検査を行う(LG-005)。
     actions:
       - {id: SCR-001.add, kind: submit_ok, selector: "#add", goto: /cart, input: {"#product": apple, "#qty": "2"}, source: [R-002]}
     buttons:
       - {id: BTN-001, label: カートに入れる, selector: "#add", expect: {goto: /cart, needs_valid: true}, source: [R-002]}
     logic_rules:
       - id: LG-001
-        description: 在庫(りんご50個、みかん30個、ぶどう10個)を超える数量は入れられない。在庫ちょうどまでは入れられる。
+        description: >-
+          在庫(りんご50個、みかん30個、ぶどう10個)を超える数量は入れられない。
+          判定はカート内の同一商品の累計(すでにカートにある数量+今回の数量)で行い、累計が在庫ちょうどまでは入れられる。
+          以下のケースはカートが空の状態から1回入れる場合。
         source: [R-010, R-011]
         cases:
           - name: apple_over
@@ -102,6 +106,46 @@ screens:
             given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "46"}]
             expect: ok
             then: {selector: "#summary", rows: [[合計金額, "5,060円"], [送料, "0円"]]}
+      - id: LG-004
+        description: 商品はりんご(100円)、みかん(80円)、ぶどう(300円)の3つ。商品の選択肢は未選択を除いてこの3つだけで、それぞれの単価でカートに入る。
+        source: [R-001]
+        cases:
+          - name: apple_price
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "1"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[りんご, "100円", 1, "100円", 削除]]}
+          - name: orange_price
+            given: [{item: SCR-001.product, value: orange}, {item: SCR-001.qty, value: "1"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[みかん, "80円", 1, "80円", 削除]]}
+          - name: grape_price
+            given: [{item: SCR-001.product, value: grape}, {item: SCR-001.qty, value: "1"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[ぶどう, "300円", 1, "300円", 削除]]}
+      - id: LG-005
+        description: >-
+          数量の上限99(R-003)と在庫(R-010, R-011)の両立。数量はまず1〜99の範囲で検査し、範囲外なら範囲のエラーとする。
+          範囲内でも在庫を超えるときは在庫のエラーとする。初期在庫はどの商品も99未満のため、99を受け付けることは在庫が99以上ある場合にだけ起こる。
+        source: [R-003, R-010, R-011]
+        cases:
+          - name: qty99_within_stock
+            given_db: ["UPDATE items SET stock = 99 WHERE name = 'りんご'"]
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "99"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[りんご, "100円", 99, "9,900円", 削除]]}
+          - name: qty100_within_stock
+            given_db: ["UPDATE items SET stock = 100 WHERE name = 'りんご'"]
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "100"}]
+            expect: {error_selector: "#error-qty", message: 数量は99以下で入力してください}
+            db_after: {query: "SELECT name, stock FROM items ORDER BY id", rows: [[りんご, 100], [みかん, 30], [ぶどう, 10]]}
+          - name: qty99_over_initial_stock
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "99"}]
+            expect: {error_selector: "#error-qty", message: 在庫を超える数量は入れられません}
+            db_after: {query: "SELECT name, stock FROM items ORDER BY id", rows: [[りんご, 50], [みかん, 30], [ぶどう, 10]]}
+          - name: qty100_initial_stock
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "100"}]
+            expect: {error_selector: "#error-qty", message: 数量は99以下で入力してください}
+            db_after: {query: "SELECT name, stock FROM items ORDER BY id", rows: [[りんご, 50], [みかん, 30], [ぶどう, 10]]}
 
   - id: SCR-002
     name: カート
@@ -110,11 +154,20 @@ screens:
     flow_from: SCR-001
     source: [R-004]
     tables:
-      - {id: TBL-001, selector: "#cart", columns: [商品名, 単価, 数量, 小計, 操作], initial_rows: [[りんご, "100円", 2, "200円", 削除]], source: [R-004]}
+      - {id: TBL-001, selector: "#cart", columns: [商品名, 単価, 数量, 小計, 操作], initial_rows: [[りんご, "100円", 2, "200円", 削除]], source: [R-004, R-009]}
+        # 列「商品名・単価・数量・小計」の根拠は R-004、列「操作」(削除ボタン)の根拠は R-009
       - {id: TBL-002, selector: "#summary", columns: [項目, 金額], initial_rows: [[合計金額, "220円"], [送料, "500円"]], source: [R-005, R-007, R-008]}
     actions:
-      - {id: SCR-002.delete, kind: submit_ok, selector: "#delete_apple", goto: /cart, source: [R-009]}
-      - {id: SCR-002.continue, kind: navigate, selector: "#continue", goto: /, source: [R-002]}
+      - id: SCR-002.delete
+        kind: submit_ok
+        selector: "#delete_apple"
+        goto: /cart
+        # 削除後、その商品の行が #cart から消え、#summary の合計金額・送料が残りの行から再計算される。
+        # SCR-001 から りんご2個 で到達した状態で削除すると、行は0件、合計金額0円、送料500円(R-008: 5,000円未満)になる。
+        then:
+          - {selector: "#cart", rows: []}
+          - {selector: "#summary", rows: [[合計金額, "0円"], [送料, "500円"]]}
+        source: [R-009, R-005, R-008]
       - id: SCR-002.order
         kind: submit_ok
         selector: "#order"
@@ -133,4 +186,5 @@ screens:
     source: [R-013]
     tables:
       - {id: TBL-003, selector: "#order_items", columns: [商品名, 単価, 数量, 小計], initial_rows: [[りんご, "100円", 2, "200円"]], source: [R-013]}
-      - {id: TBL-004, selector: "#order_summary", columns: [項目, 金額], initial_rows: [[合計金額, "220円"], [送料, "500円"], [支払総額, "720円"]], source: [R-014]}
+      # 支払総額 = 合計金額(税込み)+送料(R-014 の依頼者決定)。りんご2個: 220円+500円=720円
+      - {id: TBL-004, selector: "#order_summary", columns: [項目, 金額], initial_rows: [[支払総額, "720円"]], source: [R-014]}

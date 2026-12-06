@@ -1,3 +1,3 @@
-designer: Claude Sonnet 5.5 (claude-sonnet-5-5) / aidd-factory セッション
-app_author: Claude Sonnet 5.5 (claude-sonnet-5-5) / aidd-factory セッション
-judge: judge-cart-r1(別エージェント。同じモデル系列)
+designer: Claude Sonnet 5.5 (claude-sonnet-5-5) / aidd-factory セッション(初版)、Claude Opus 5.5 (claude-opus-5-5) / aidd-factory セッション(差し戻し1回目の修正)
+app_author: Claude Sonnet 5.5 (claude-sonnet-5-5) / aidd-factory セッション(初版)、Claude Opus 5.5 (claude-opus-5-5) / aidd-factory セッション(差し戻し1回目の修正)
+judge: judge-cart-r2(別エージェント。同じモデル系列)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """商品注文システム。標準ライブラリのみ。 使い方: python server.py PORT
 
-- 在庫は環境変数 DB_PATH の SQLite(items テーブル)に持つ。
-- カートと注文確定直後の控えは Cookie に持つ(サーバ側にセッションを持たない)。
+- 在庫(items)とカート(cart_lines)は環境変数 DB_PATH の SQLite に持つ。
+  カートはログインが無いため、サーバに1つだけ持つ(利用者ごとに分けない)。
+- 注文確定直後の控えは Cookie に持つ。
 """
 import html
 import os
@@ -42,6 +43,10 @@ def connect():
         "CREATE TABLE IF NOT EXISTS items ("
         "id INTEGER PRIMARY KEY AUTOINCREMENT, "
         "name TEXT NOT NULL UNIQUE, stock INTEGER NOT NULL)")
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS cart_lines ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "name TEXT NOT NULL UNIQUE, qty INTEGER NOT NULL)")
     if conn.execute("SELECT COUNT(*) FROM items").fetchone()[0] == 0:
         for name, _price, stock in PRODUCTS.values():
             conn.execute("INSERT OR IGNORE INTO items (name, stock) VALUES (?, ?)",
@@ -55,6 +60,20 @@ def read_stock(conn):
 
 
 # ---------------------------------------------------------------- cart
+CODE_BY_NAME = {v[0]: c for c, v in PRODUCTS.items()}
+
+
+def read_cart(conn):
+    """cart_lines -> {'apple': 2, ...}(入れた順。同じ商品は1行に合算)"""
+    lines = {}
+    for name, qty in conn.execute(
+            "SELECT name, qty FROM cart_lines ORDER BY rowid").fetchall():
+        code = CODE_BY_NAME.get(name)
+        if code and int(qty) >= MIN_QTY:
+            lines[code] = lines.get(code, 0) + int(qty)
+    return lines
+
+
 def parse_lines(raw):
     """'apple-2_orange-1' -> {'apple': 2, 'orange': 1}(不正な部分は捨てる)"""
     lines = {}
@@ -244,7 +263,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             self.send(200, order_form_page())
         elif path == "/cart":
-            self.send(200, cart_page(parse_lines(self.cookie("cart"))))
+            conn = connect()
+            try:
+                lines = read_cart(conn)
+            finally:
+                conn.close()
+            self.send(200, cart_page(lines))
         elif path == "/complete":
             lines = parse_lines(self.cookie("receipt"))
             if not lines:
@@ -266,40 +290,67 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, page("見つかりません", "<p>ページがありません</p>"))
 
     def add(self):
+        """R-011(依頼者決定): カート内の同一商品の累計が在庫を超えるときは入れない。
+        拒否したときはカートを変えない。受け付けたときは同じ商品の行に合算する。"""
         f = self.form()
         product = f.get("product", "")
         raw_qty = f.get("qty", "")
         err_product = "" if product in PRODUCTS else MSG_PRODUCT
         qty, err_qty = validate_qty(raw_qty)
-        lines = parse_lines(self.cookie("cart"))
-        if not err_product and qty is not None:
-            conn = connect()
-            try:
-                stock = read_stock(conn)[product]
-            finally:
-                conn.close()
-            if lines.get(product, 0) + qty > stock:
-                err_qty = MSG_STOCK
         if err_product or err_qty:
             self.send(200, order_form_page(product, raw_qty, err_product, err_qty))
             return
-        lines[product] = lines.get(product, 0) + qty
-        self.redirect("/cart", [self.set_cookie("cart", dump_lines(lines))])
-
-    def delete(self):
-        product = self.form().get("product", "")
-        lines = parse_lines(self.cookie("cart"))
-        lines.pop(product, None)
-        self.redirect("/cart", [self.set_cookie("cart", dump_lines(lines))])
-
-    def order(self):
-        lines = parse_lines(self.cookie("cart"))
-        if not lines:
-            self.redirect("/cart")
-            return
+        name = PRODUCTS[product][0]
         conn = connect()
         try:
             conn.execute("BEGIN IMMEDIATE")
+            in_cart = read_cart(conn).get(product, 0)
+            if in_cart + qty > read_stock(conn)[product]:
+                conn.execute("ROLLBACK")
+                self.send(200, order_form_page(product, raw_qty, "", MSG_STOCK))
+                return
+            if conn.execute("SELECT COUNT(*) FROM cart_lines WHERE name = ?",
+                            (name,)).fetchone()[0]:
+                # 同一商品の行が複数あっても1行にまとめる
+                conn.execute("DELETE FROM cart_lines WHERE name = ? AND rowid <> "
+                             "(SELECT MIN(rowid) FROM cart_lines WHERE name = ?)",
+                             (name, name))
+                conn.execute("UPDATE cart_lines SET qty = ? WHERE name = ?",
+                             (in_cart + qty, name))
+            else:
+                conn.execute("INSERT INTO cart_lines (name, qty) VALUES (?, ?)",
+                             (name, qty))
+            conn.execute("COMMIT")
+        except Exception:
+            try:
+                conn.execute("ROLLBACK")
+            except sqlite3.Error:
+                pass
+            raise
+        finally:
+            conn.close()
+        self.redirect("/cart")
+
+    def delete(self):
+        product = self.form().get("product", "")
+        if product in PRODUCTS:
+            conn = connect()
+            try:
+                conn.execute("DELETE FROM cart_lines WHERE name = ?",
+                             (PRODUCTS[product][0],))
+            finally:
+                conn.close()
+        self.redirect("/cart")
+
+    def order(self):
+        conn = connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            lines = read_cart(conn)
+            if not lines:
+                conn.execute("ROLLBACK")
+                self.redirect("/cart")
+                return
             stock = read_stock(conn)
             if any(q > stock[c] for c, q in lines.items()):
                 conn.execute("ROLLBACK")
@@ -308,6 +359,7 @@ class Handler(BaseHTTPRequestHandler):
             for c, q in lines.items():
                 conn.execute("UPDATE items SET stock = stock - ? WHERE name = ?",
                              (q, PRODUCTS[c][0]))
+            conn.execute("DELETE FROM cart_lines")
             conn.execute("COMMIT")
         except Exception:
             try:
@@ -319,7 +371,6 @@ class Handler(BaseHTTPRequestHandler):
             conn.close()
         self.redirect("/complete", [
             self.set_cookie("receipt", dump_lines(lines), 3600),
-            self.set_cookie("cart", "", 0),
         ])
 
 

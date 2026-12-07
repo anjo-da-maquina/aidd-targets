@@ -6,6 +6,14 @@ database:
       order_by: id
       initial_rows: [[りんご, 50], [みかん, 30], [ぶどう, 10]]
       source: [R-001, R-010]
+    - id: DB-002
+      name: cart_lines
+      columns: [name, qty]
+      order_by: id
+      initial_rows: []
+      # カートの中身。商品ごとに1行(同一商品は合算)。依頼にログインが無いため、カートはサーバに1つとする(仮定)。
+      # 検査ケースが given_db で「事前にカートに商品がある状態」を作れるよう、カートをDBに置く。
+      source: [R-002, R-004, R-011]
 
 screens:
   - id: SCR-001
@@ -39,6 +47,10 @@ screens:
         max: 99
         sample_valid: "2"
         error_selector: "#error-qty"
+        boundary_exempt: >-
+          在庫(りんご50個、みかん30個、ぶどう10個)がどの商品も最大値99より少なく、
+          有効な範囲の上限は商品と、カートにすでにある数量によって変わる(99を入れても初期在庫では在庫エラーになる)。
+          最大値99の境界と在庫の境界は LG-005 と LG-001 で検査する。
         validations:
           - {when: empty, message: 数量を入力してください}
           - {when: below_min, value: "0", message: 数量は1以上で入力してください}
@@ -55,7 +67,9 @@ screens:
         description: >-
           在庫(りんご50個、みかん30個、ぶどう10個)を超える数量は入れられない。
           判定はカート内の同一商品の累計(すでにカートにある数量+今回の数量)で行い、累計が在庫ちょうどまでは入れられる。
-          以下のケースはカートが空の状態から1回入れる場合。
+          *_over / *_exact はカートが空の状態から1回入れる場合。
+          cumulative_* は given_db で「すでにカートにある数量」を作ってから入れる場合。
+          拒否したときはカート(cart_lines)を変えない。
         source: [R-010, R-011]
         cases:
           - name: apple_over
@@ -82,6 +96,47 @@ screens:
             given: [{item: SCR-001.product, value: grape}, {item: SCR-001.qty, value: "10"}]
             expect: ok
             then: {selector: "#cart", rows: [[ぶどう, "300円", 10, "3,000円", 削除]]}
+          - name: cumulative_apple_over
+            # りんごを先に40個入れたあと、11個を入れる: 40+11=51 > 50 なので拒否。カートは40個のまま
+            given_db: ["INSERT INTO cart_lines (name, qty) VALUES ('りんご', 40)"]
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "11"}]
+            expect: {error_selector: "#error-qty", message: 在庫を超える数量は入れられません}
+            db_after: {query: "SELECT name, qty FROM cart_lines ORDER BY id", rows: [[りんご, 40]]}
+          - name: cumulative_apple_exact
+            # 40+10=50 = 在庫なので受け付ける。行は合算されて1行(数量50)
+            given_db: ["INSERT INTO cart_lines (name, qty) VALUES ('りんご', 40)"]
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "10"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[りんご, "100円", 50, "5,000円", 削除]]}
+          - name: cumulative_grape_over
+            # ぶどうが在庫ちょうど10個カートにあるとき、1個でも拒否。カートは10個のまま
+            given_db: ["INSERT INTO cart_lines (name, qty) VALUES ('ぶどう', 10)"]
+            given: [{item: SCR-001.product, value: grape}, {item: SCR-001.qty, value: "1"}]
+            expect: {error_selector: "#error-qty", message: 在庫を超える数量は入れられません}
+            db_after: {query: "SELECT name, qty FROM cart_lines ORDER BY id", rows: [[ぶどう, 10]]}
+          - name: cumulative_other_product
+            # 累計は同一商品だけで数える。りんご40個があっても、みかん30個(在庫ちょうど)は入れられる
+            given_db: ["INSERT INTO cart_lines (name, qty) VALUES ('りんご', 40)"]
+            given: [{item: SCR-001.product, value: orange}, {item: SCR-001.qty, value: "30"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[りんご, "100円", 40, "4,000円", 削除], [みかん, "80円", 30, "2,400円", 削除]]}
+          - name: cumulative_over_keeps_other_lines
+            # 拒否したとき、ほかの商品の行も含めてカートは変わらない
+            given_db: ["INSERT INTO cart_lines (name, qty) VALUES ('りんご', 40)", "INSERT INTO cart_lines (name, qty) VALUES ('みかん', 5)"]
+            given: [{item: SCR-001.product, value: apple}, {item: SCR-001.qty, value: "11"}]
+            expect: {error_selector: "#error-qty", message: 在庫を超える数量は入れられません}
+            db_after: {query: "SELECT name, qty FROM cart_lines ORDER BY id", rows: [[りんご, 40], [みかん, 5]]}
+      - id: LG-006
+        description: >-
+          カートにすでにある商品を再び入れると、新しい行は作らず、その商品の行の数量に合算する(行は1つのまま、小計も合算後の数量で計算する)。
+          R-011 の依頼者決定「カート内の同一商品の累計」を一覧(R-004)で確かめられるようにするための規則。
+        source: [R-004, R-011]
+        cases:
+          - name: merge_same_product
+            given_db: ["INSERT INTO cart_lines (name, qty) VALUES ('ぶどう', 3)"]
+            given: [{item: SCR-001.product, value: grape}, {item: SCR-001.qty, value: "4"}]
+            expect: ok
+            then: {selector: "#cart", rows: [[ぶどう, "300円", 7, "2,100円", 削除]]}
       - id: LG-002
         description: 合計金額は小計の合計に消費税10%を加えた額で、端数は切り捨てる。
         source: [R-005, R-006]

@@ -1,0 +1,237 @@
+database:
+  tables:
+    - id: DB-001
+      name: applications
+      columns: [emp_no, name, leave_type, start_date, end_date, reason, status, owner]
+      order_by: id
+      initial_rows: []
+      description: "owner 列には、申請を送ったブラウザに発行した識別値(Cookie applicant の値。ランダムな32桁の16進数)が入る。申請時にそのブラウザが識別値を持っていればそれを、無ければ新しく発行した値を入れる。社員番号や氏名では本人を見分けない。"
+      # leave_type は annual / special / absence。owner は申請したブラウザを見分ける値(R-011 は「今のまま」の決定。見分け方の細部は作った側の仮定)。
+      source: [R-001, R-002, R-003, R-008, R-010, R-011]
+
+screens:
+  - id: SCR-001
+    name: 休暇申請
+    path: /
+    requires_login: false
+    source: [R-001]
+    items:
+      - id: SCR-001.emp_no
+        label: 社員番号
+        control: text
+        type: text
+        selector: "#emp_no"
+        required: true
+        sample_valid: "1001"
+        error_selector: "#error-emp_no"
+        validations:
+          - {when: empty, message: 社員番号を入力してください}
+        source: [R-001]
+      - id: SCR-001.name
+        label: 氏名
+        control: text
+        type: text
+        selector: "#name"
+        required: true
+        sample_valid: 山田太郎
+        error_selector: "#error-name"
+        validations:
+          - {when: empty, message: 氏名を入力してください}
+        source: [R-001]
+      - id: SCR-001.leave_type
+        label: 休暇の種類
+        control: select
+        selector: "#leave_type"
+        required: true
+        initial: ""             # 画面を開いた直後は「選択してください」(value が空)
+        sample_valid: annual
+        error_selector: "#error-leave_type"
+        options:
+          - {value: "", label: 選択してください}
+          - {value: annual, label: 年次休暇}
+          - {value: special, label: 特別休暇}
+          - {value: absence, label: 欠勤}
+        validations:
+          - {when: unselected, message: 休暇の種類を選択してください}
+        source: [R-002]
+      - id: SCR-001.start_date
+        label: 開始日
+        control: text
+        type: date
+        selector: "#start_date"
+        required: true
+        sample_valid: "2027-01-04"
+        error_selector: "#error-start_date"
+        validations:
+          - {when: empty, message: 開始日を入力してください}
+        source: [R-003]
+      - id: SCR-001.end_date
+        label: 終了日
+        control: text
+        type: date
+        selector: "#end_date"
+        required: true
+        sample_valid: "2027-01-05"
+        error_selector: "#error-end_date"
+        validations:
+          - {when: empty, message: 終了日を入力してください}
+        source: [R-003, R-004]
+      - id: SCR-001.reason
+        label: 理由
+        control: text
+        type: text
+        selector: "#reason"
+        required: true          # 表示しているときだけ必須
+        max_length: 100
+        visible_when: {item: SCR-001.leave_type, equals: special}
+        sample_valid: 慶弔のため
+        error_selector: "#error-reason"
+        validations:
+          - {when: empty, given: [{item: SCR-001.leave_type, value: special}], message: 理由を入力してください}
+          - {when: too_long, given: [{item: SCR-001.leave_type, value: special}], message: 理由は100文字以内で入力してください}
+        source: [R-008, R-009]
+    actions:
+      - id: SCR-001.apply
+        kind: submit_ok
+        selector: "#apply"
+        goto: /list
+        input: {"#emp_no": "1001", "#name": 山田太郎, "#leave_type": annual, "#start_date": "2027-01-04", "#end_date": "2027-01-05"}
+        db_effect:
+          query: "SELECT emp_no, name, leave_type, start_date, end_date, status FROM applications ORDER BY id"
+          before: []
+          after: [["1001", 山田太郎, annual, "2027-01-04", "2027-01-05", 申請中]]
+        source: [R-001, R-010]
+    buttons:
+      - {id: BTN-001, label: 申請する, selector: "#apply", expect: {goto: /list, needs_valid: true}, source: [R-001]}
+    logic_rules:
+      - id: LG-001
+        description: 終了日は開始日以後にする。同じ日は受け付ける。
+        source: [R-004]
+        cases:
+          - name: end_before_start
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-01-05"}, {item: SCR-001.end_date, value: "2027-01-04"}]
+            expect: {error_selector: "#error-end_date", message: 終了日は開始日以後の日付にしてください}
+            db_after: {query: "SELECT emp_no FROM applications ORDER BY id", rows: []}
+          - name: end_equals_start
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-01-04"}, {item: SCR-001.end_date, value: "2027-01-04"}]
+            expect: ok
+            then: {selector: "#list", rows: [["1001", 山田太郎, 年次休暇, "2027-01-04", "2027-01-04", 申請中, 取り下げる]]}
+      - id: LG-002
+        description: >-
+          年次休暇は1人20日まで。土日は日数に数えない。
+          2027-01-04(月)〜2027-01-29(金)は平日20日、〜2027-01-31(日)も平日20日、〜2027-02-01(月)は平日21日。
+        source: [R-005, R-006, R-007]
+        cases:
+          - name: annual_20_exact
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-01-04"}, {item: SCR-001.end_date, value: "2027-01-29"}]
+            expect: ok
+            then: {selector: "#list", rows: [["1001", 山田太郎, 年次休暇, "2027-01-04", "2027-01-29", 申請中, 取り下げる]]}
+          - name: annual_20_with_weekend_at_end
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-01-04"}, {item: SCR-001.end_date, value: "2027-01-31"}]
+            expect: ok
+            then: {selector: "#list", rows: [["1001", 山田太郎, 年次休暇, "2027-01-04", "2027-01-31", 申請中, 取り下げる]]}
+          - name: annual_21_over
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-01-04"}, {item: SCR-001.end_date, value: "2027-02-01"}]
+            expect: {error_selector: "#error-end_date", message: 年次休暇の残日数を超えています}
+            db_after: {query: "SELECT emp_no FROM applications ORDER BY id", rows: []}
+      - id: LG-003
+        description: >-
+          残日数は、同じ社員番号の申請中の年次休暇をすべて差し引いて数える(R-006 の決定)。取り下げた分は差し引かない。
+          given_db で平日18日分(2027-01-04〜2027-01-27)を作る。2日は受け付け、3日は拒否する。
+        source: [R-005, R-006]
+        cases:
+          - name: cumulative_exact
+            given_db: ["INSERT INTO applications (emp_no, name, leave_type, start_date, end_date) VALUES ('1001', '山田太郎', 'annual', '2027-01-04', '2027-01-27')"]
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-02-01"}, {item: SCR-001.end_date, value: "2027-02-02"}]
+            expect: ok
+          - name: cumulative_over
+            given_db: ["INSERT INTO applications (emp_no, name, leave_type, start_date, end_date) VALUES ('1001', '山田太郎', 'annual', '2027-01-04', '2027-01-27')"]
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-02-01"}, {item: SCR-001.end_date, value: "2027-02-03"}]
+            expect: {error_selector: "#error-end_date", message: 年次休暇の残日数を超えています}
+            db_after: {query: "SELECT emp_no, start_date, end_date FROM applications ORDER BY id", rows: [["1001", "2027-01-04", "2027-01-27"]]}
+          - name: other_employee_not_counted
+            given_db: ["INSERT INTO applications (emp_no, name, leave_type, start_date, end_date) VALUES ('2002', '佐藤花子', 'annual', '2027-01-04', '2027-01-29')"]
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-02-01"}, {item: SCR-001.end_date, value: "2027-02-03"}]
+            expect: ok
+            then: {selector: "#list", rows: [["1001", 山田太郎, 年次休暇, "2027-02-01", "2027-02-03", 申請中, 取り下げる]]}
+      - id: LG-004
+        description: 残日数の制限は年次休暇だけ。特別休暇と欠勤は、年次休暇の残日数が無くても、20日を超えても受け付ける。
+        source: [R-005, R-006]
+        cases:
+          - name: absence_over_20
+            given_db: ["INSERT INTO applications (emp_no, name, leave_type, start_date, end_date) VALUES ('1001', '山田太郎', 'annual', '2027-01-04', '2027-01-29')"]
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: absence}, {item: SCR-001.start_date, value: "2027-02-01"}, {item: SCR-001.end_date, value: "2027-03-31"}]
+            expect: ok
+            then: {selector: "#list", rows: [["1001", 山田太郎, 欠勤, "2027-02-01", "2027-03-31", 申請中, 取り下げる]]}
+          - name: special_over_20
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: special}, {item: SCR-001.start_date, value: "2027-02-01"}, {item: SCR-001.end_date, value: "2027-03-31"}, {item: SCR-001.reason, value: 慶弔のため}]
+            expect: ok
+            then: {selector: "#list", rows: [["1001", 山田太郎, 特別休暇, "2027-02-01", "2027-03-31", 申請中, 取り下げる]]}
+      - id: LG-005
+        description: >-
+          年次休暇の残日数は、毎年4月1日に20日に戻る(R-006 の決定)。年度は4月1日から翌年3月31日。
+          休暇日(土日を除く)ごとに、その日が属する年度の分として数える。年度をまたぐ申請は、年度ごとに分けて数える(この分け方は作った側の仮定)。
+          given_db で 2027-01-04〜2027-01-29(平日20日、2026年度)を作る。
+        source: [R-005, R-006]
+        cases:
+          - name: next_fiscal_year_first_day_ok
+            given_db: ["INSERT INTO applications (emp_no, name, leave_type, start_date, end_date) VALUES ('1001', '山田太郎', 'annual', '2027-01-04', '2027-01-29')"]
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-04-01"}, {item: SCR-001.end_date, value: "2027-04-02"}]
+            expect: ok
+          - name: last_day_of_fiscal_year_over
+            given_db: ["INSERT INTO applications (emp_no, name, leave_type, start_date, end_date) VALUES ('1001', '山田太郎', 'annual', '2027-01-04', '2027-01-29')"]
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-03-31"}, {item: SCR-001.end_date, value: "2027-03-31"}]
+            expect: {error_selector: "#error-end_date", message: 年次休暇の残日数を超えています}
+            db_after: {query: "SELECT emp_no, start_date, end_date FROM applications ORDER BY id", rows: [["1001", "2027-01-04", "2027-01-29"]]}
+          - name: new_fiscal_year_20_exact
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-04-01"}, {item: SCR-001.end_date, value: "2027-04-28"}]
+            expect: ok
+          - name: new_fiscal_year_21_over
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-04-01"}, {item: SCR-001.end_date, value: "2027-04-29"}]
+            expect: {error_selector: "#error-end_date", message: 年次休暇の残日数を超えています}
+            db_after: {query: "SELECT emp_no FROM applications ORDER BY id", rows: []}
+          - name: spanning_fiscal_years_ok
+            given_db: ["INSERT INTO applications (emp_no, name, leave_type, start_date, end_date) VALUES ('1001', '山田太郎', 'annual', '2027-01-04', '2027-01-28')"]
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-03-31"}, {item: SCR-001.end_date, value: "2027-04-02"}]
+            expect: ok
+          - name: spanning_fiscal_years_over
+            given_db: ["INSERT INTO applications (emp_no, name, leave_type, start_date, end_date) VALUES ('1001', '山田太郎', 'annual', '2027-01-04', '2027-01-29')"]
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: annual}, {item: SCR-001.start_date, value: "2027-03-31"}, {item: SCR-001.end_date, value: "2027-04-01"}]
+            expect: {error_selector: "#error-end_date", message: 年次休暇の残日数を超えています}
+            db_after: {query: "SELECT emp_no, start_date, end_date FROM applications ORDER BY id", rows: [["1001", "2027-01-04", "2027-01-29"]]}
+      - id: LG-006
+        description: 休暇の種類は、年次休暇・特別休暇・欠勤の3つから1つ選ぶ。未選択は受け付けない。
+        source: [R-002]
+        cases:
+          - name: unselected
+            given: [{item: SCR-001.emp_no, value: "1001"}, {item: SCR-001.name, value: 山田太郎}, {item: SCR-001.leave_type, value: ""}, {item: SCR-001.start_date, value: "2027-01-04"}, {item: SCR-001.end_date, value: "2027-01-05"}]
+            expect: {error_selector: "#error-leave_type", message: 休暇の種類を選択してください}
+            db_after: {query: "SELECT emp_no FROM applications ORDER BY id", rows: []}
+
+  - id: SCR-002
+    name: 申請一覧
+    path: /list
+    requires_login: false
+    flow_from: SCR-001
+    source: [R-010, R-011]
+    # R-011 の決定: 今のまま(申請したブラウザで本人を見分ける)。一覧は、このブラウザから申請したものだけ。取り下げは DB から削除。
+    tables:
+      - id: TBL-001
+        selector: "#list"
+        description: "表示するのは、閲覧しているブラウザの識別値(Cookie applicant)と owner が一致する申請だけ。別のブラウザ(識別値が違う、または識別値が無い)から開くと、他人の申請は一覧に出ない(行なし)。"
+        columns: [社員番号, 氏名, 休暇の種類, 開始日, 終了日, 状態, 操作]
+        initial_rows: [["1001", 山田太郎, 年次休暇, "2027-01-04", "2027-01-05", 申請中, 取り下げる]]
+        source: [R-001, R-002, R-003, R-010, R-011]
+    actions:
+      - id: SCR-002.withdraw
+        kind: submit_ok
+        selector: "#withdraw_1"
+        goto: /list
+        description: "取り下げられるのは、操作したブラウザの識別値と owner が一致し、状態が申請中の申請だけ。別のブラウザから他人の申請を取り下げようとしても取り下げられず、DB の行は削除されない(エラー表示は無く、一覧へ戻る)。"
+        db_effect:
+          query: "SELECT emp_no FROM applications ORDER BY id"
+          before: [["1001"]]
+          after: []
+        source: [R-011]
+    buttons:
+      - {id: BTN-002, label: 取り下げる, selector: "#withdraw_1", expect: {stay: true}, description: "自分(同じブラウザ)の申請の行にだけ表示される。他人の申請は一覧に出ないので押せない。直接送信しても他人の申請は取り下げられない。", source: [R-011]}

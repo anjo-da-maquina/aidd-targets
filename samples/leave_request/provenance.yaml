@@ -1,0 +1,3 @@
+designer: Claude Sonnet 5.5 (claude-sonnet-5-5) / aidd-factory セッション(初版)
+app_author: Claude Sonnet 5.5 (claude-sonnet-5-5) / aidd-factory セッション(初版)
+judge: judge-leave-r1(別エージェント。同じモデル系列、Claude Sonnet 5.5 (claude-sonnet-5-5)) / R-002 は judge-leave-r2(別エージェント。同じモデル系列、Claude Sonnet 5.5 (claude-sonnet-5-5))、R-005・R-006 は judge-leave-r3(別エージェント。同じモデル系列、Claude Sonnet 5.5 (claude-sonnet-5-5))、R-011 は judge-leave-r5(別エージェント。同じモデル系列、Claude Sonnet 5.5 (claude-sonnet-5-5))が判定

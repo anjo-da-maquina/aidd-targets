@@ -1,0 +1,345 @@
+[
+  {
+    "requirement": "R-001",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001",
+      "SCR-001.emp_no",
+      "SCR-001.name",
+      "SCR-001.apply",
+      "BTN-001",
+      "TBL-001",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.emp_no",
+        "quote_req": "社員番号",
+        "quote_design": "label: 社員番号"
+      },
+      {
+        "element": "SCR-001.name",
+        "quote_req": "氏名",
+        "quote_design": "label: 氏名"
+      },
+      {
+        "element": "SCR-001.apply",
+        "quote_req": "休暇を申請する",
+        "quote_design": "kind: submit_ok"
+      },
+      {
+        "element": "BTN-001",
+        "quote_req": "申請する",
+        "quote_design": "label: 申請する"
+      }
+    ],
+    "reason": "社員番号と氏名の入力欄(必須)と申請ボタンがあり、申請内容がDBに登録される。"
+  },
+  {
+    "requirement": "R-002",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001.leave_type",
+      "LG-006",
+      "TBL-001",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.leave_type",
+        "quote_req": "年次休暇",
+        "quote_design": "label: 年次休暇"
+      },
+      {
+        "element": "SCR-001.leave_type",
+        "quote_req": "特別休暇",
+        "quote_design": "label: 特別休暇"
+      },
+      {
+        "element": "SCR-001.leave_type",
+        "quote_req": "欠勤",
+        "quote_design": "label: 欠勤"
+      },
+      {
+        "element": "SCR-001.leave_type",
+        "quote_req": "3つから1つ選ぶ",
+        "quote_design": "control: select"
+      },
+      {
+        "element": "LG-006",
+        "quote_req": "3つから1つ選ぶ",
+        "quote_design": "休暇の種類は、年次休暇・特別休暇・欠勤の3つから1つ選ぶ。未選択は受け付けない。"
+      },
+      {
+        "element": "TBL-001",
+        "quote_req": "休暇の種類",
+        "quote_design": "- 休暇の種類"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "休暇の種類",
+        "quote_design": "leave_type"
+      }
+    ],
+    "reason": "年次休暇・特別休暇・欠勤の3つを選択肢とするプルダウンで、先頭の「選択してください」は値が空の未選択を表すだけで4つ目の種類ではない。未選択で申請すると「休暇の種類を選択してください」で拒否され、DBに登録されない(「1つ選ぶ」に沿う)。一覧・DBにも種類が保持される。要求を超える要素は無い。"
+  },
+  {
+    "requirement": "R-003",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001.start_date",
+      "SCR-001.end_date",
+      "TBL-001",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.start_date",
+        "quote_req": "開始日",
+        "quote_design": "label: 開始日"
+      },
+      {
+        "element": "SCR-001.end_date",
+        "quote_req": "終了日",
+        "quote_design": "label: 終了日"
+      }
+    ],
+    "reason": "開始日と終了日の日付入力欄(どちらも必須)。"
+  },
+  {
+    "requirement": "R-004",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001.end_date",
+      "LG-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "LG-001",
+        "quote_req": "終了日は開始日以後にする",
+        "quote_design": "終了日は開始日以後にする。同じ日は受け付ける。"
+      },
+      {
+        "element": "SCR-001.end_date",
+        "quote_req": "終了日",
+        "quote_design": "label: 終了日"
+      }
+    ],
+    "reason": "開始日より前の終了日は拒否し、同じ日は受け付ける。「以後」と一致。"
+  },
+  {
+    "requirement": "R-005",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "LG-002",
+      "LG-003",
+      "LG-004",
+      "LG-005"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "LG-002",
+        "quote_req": "1人20日",
+        "quote_design": "年次休暇は1人20日まで。"
+      },
+      {
+        "element": "LG-003",
+        "quote_req": "残日数",
+        "quote_design": "残日数は、同じ社員番号の申請中の年次休暇をすべて差し引いて数える"
+      },
+      {
+        "element": "LG-004",
+        "quote_req": "年次休暇の残日数",
+        "quote_design": "残日数の制限は年次休暇だけ。"
+      },
+      {
+        "element": "LG-005",
+        "quote_req": "残日数",
+        "quote_design": "年次休暇の残日数は、毎年4月1日に20日に戻る"
+      }
+    ],
+    "reason": "要求は年次休暇の残日数を1人20日とすること。LG-002は平日20日(2027-01-04〜01-29)を受理し21日(〜02-01)を拒否し、土日は数えない(R-007)。LG-004は制限を年次休暇だけにかける。依頼者の決定(R-006の resolution: 申請中の分を差し引く、毎年4月に20日に戻す、同じ人は社員番号で見分ける、年度をまたぐ申請は休暇日ごとにその日の年度で数える)は要求の一部として足して読む。LG-003の「同じ社員番号」の累計差し引き、LG-005の年度(4/1〜翌3/31)ごとの20日・休暇日ごとの年度判定は、いずれもこの決定に沿う。LG-005の「作った側の仮定」と書かれた分け方も決定の『休暇日ごとにその日の年度で数える』と同じ内容。LG-003の「取り下げた分は差し引かない」は、R-011の決定(取り下げは記録ごと消す)と矛盾しない。日付の例も設計の記述だけで確かめた(例: 2027-01-04〜01-27が平日18日なので、02-01〜02-02の2日は合計20日で受理、02-01〜02-03は21日で拒否。2027-04-01〜04-28が平日20日、〜04-29は21日)。決定に無い要素は見当たらない。なお決定は『毎年4月』で、設計の『4月1日』は日の特定だが年度の区切りとして自然な具体化で、結論を変える例は見つからなかった。"
+  },
+  {
+    "requirement": "R-006",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "LG-002",
+      "LG-003",
+      "LG-004",
+      "LG-005"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "LG-002",
+        "quote_req": "残日数を超える申請はできない",
+        "quote_design": "年次休暇は1人20日まで。"
+      },
+      {
+        "element": "LG-003",
+        "quote_req": "残日数を超える申請はできない",
+        "quote_design": "残日数は、同じ社員番号の申請中の年次休暇をすべて差し引いて数える"
+      },
+      {
+        "element": "LG-004",
+        "quote_req": "残日数",
+        "quote_design": "残日数の制限は年次休暇だけ。"
+      },
+      {
+        "element": "LG-005",
+        "quote_req": "残日数を超える申請はできない",
+        "quote_design": "年度は4月1日から翌年3月31日。"
+      }
+    ],
+    "reason": "要求は残日数を超える申請を拒否すること。依頼者の決定(申請中の分を差し引く、毎年4月に20日に戻す、同じ人は社員番号、年度をまたぐ申請は休暇日ごとにその日の年度で数える)を要求として足して読む。LG-003は同じ社員番号の申請中の年次休暇を累計で差し引き、超過は拒否してDBを変えない(例: 平日18日が申請中の社員1001が2027-02-01〜02-03=3日を申請すると拒否、02-01〜02-02=2日は受理。別の社員番号2002の申請は数えない)。LG-005は4月で20日に戻り、休暇日ごとの年度で数える(例: 2027-01-04〜01-29の平日20日が申請中のとき、2027-03-31の1日は2026年度分で21日目となり拒否、2027-04-01〜04-02は2027年度分で受理。1/4〜1/28の19日が申請中なら03-31〜04-02は2026年度20日・2027年度の2日で受理、1/4〜1/29の20日なら03-31〜04-01は拒否)。いずれも決定どおりで、決定に無い要素は見当たらない。LG-003の『すべて差し引いて』は文面に期間の限定が無いが、同じ要素の決定引用の通りLG-005が年度ごとに数える規則を与え、組み合わせると矛盾しない(LG-003の例は同一年度内)。LG-004は残日数の制限を年次休暇だけにかけ、特別休暇・欠勤は対象外とする。『残日数』は年次休暇のものなので要求の範囲内。"
+  },
+  {
+    "requirement": "R-007",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "LG-002"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "LG-002",
+        "quote_req": "土日は休暇日数に数えない",
+        "quote_design": "土日は日数に数えない。"
+      }
+    ],
+    "reason": "暦日では26日・28日の期間が平日20日として受理され、平日21日は拒否されるケースがある。祝日の扱いは要求に無く、平日として数える。"
+  },
+  {
+    "requirement": "R-008",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001.reason",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.reason",
+        "quote_req": "特別休暇を選んだときだけ",
+        "quote_design": "equals: special"
+      },
+      {
+        "element": "SCR-001.reason",
+        "quote_req": "理由を入力する",
+        "quote_design": "message: 理由を入力してください"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "理由",
+        "quote_design": "- reason"
+      }
+    ],
+    "reason": "特別休暇のときだけ理由欄を表示し、その場合に必須とする。DBに理由の列がある。"
+  },
+  {
+    "requirement": "R-009",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001.reason"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.reason",
+        "quote_req": "100文字以内",
+        "quote_design": "max_length: 100"
+      },
+      {
+        "element": "SCR-001.reason",
+        "quote_req": "理由は100文字以内",
+        "quote_design": "message: 理由は100文字以内で入力してください"
+      }
+    ],
+    "reason": "上限100文字と超過時のエラーが一致。"
+  },
+  {
+    "requirement": "R-010",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-001.apply",
+      "SCR-002",
+      "TBL-001",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-001.apply",
+        "quote_req": "申請が通ると",
+        "quote_design": "goto: /list"
+      },
+      {
+        "element": "SCR-001.apply",
+        "quote_req": "「申請中」",
+        "quote_design": "- 申請中"
+      },
+      {
+        "element": "SCR-002",
+        "quote_req": "申請一覧",
+        "quote_design": "name: 申請一覧"
+      },
+      {
+        "element": "TBL-001",
+        "quote_req": "申請中",
+        "quote_design": "- 申請中"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "申請",
+        "quote_design": "name: applications"
+      }
+    ],
+    "reason": "申請が通ると申請一覧へ移り、状態「申請中」の行が表示される。"
+  },
+  {
+    "requirement": "R-011",
+    "verdict": "consistent",
+    "reviewed_elements": [
+      "SCR-002",
+      "SCR-002.withdraw",
+      "TBL-001",
+      "BTN-002",
+      "DB-001"
+    ],
+    "unsupported_elements": [],
+    "evidence": [
+      {
+        "element": "SCR-002",
+        "quote_req": "申請一覧では、申請者が自分の申請を取り下げられる",
+        "quote_design": "name: 申請一覧"
+      },
+      {
+        "element": "SCR-002.withdraw",
+        "quote_req": "申請一覧では、申請者が自分の申請を取り下げられる",
+        "quote_design": "取り下げられるのは、操作したブラウザの識別値と owner が一致し、状態が申請中の申請だけ。"
+      },
+      {
+        "element": "TBL-001",
+        "quote_req": "申請一覧では、申請者が自分の申請を取り下げられる",
+        "quote_design": "表示するのは、閲覧しているブラウザの識別値(Cookie applicant)と owner が一致する申請だけ。"
+      },
+      {
+        "element": "BTN-002",
+        "quote_req": "申請一覧では、申請者が自分の申請を取り下げられる",
+        "quote_design": "自分(同じブラウザ)の申請の行にだけ表示される。"
+      },
+      {
+        "element": "DB-001",
+        "quote_req": "申請一覧では、申請者が自分の申請を取り下げられる",
+        "quote_design": "社員番号や氏名では本人を見分けない。"
+      }
+    ],
+    "reason": "要求文だけでは、本人の見分け方・一覧に他人の申請を出すか・取り下げ後の扱いが決まらないため、依頼者の resolution(申請したブラウザで本人を見分ける/取り下げた申請は記録ごと消す/一覧には閲覧中のブラウザの申請だけを出す/取り下げられるのは申請中だけ/他人の申請の取り下げは何も表示せず一覧に戻る)を要求の一部として足して照合した。SCR-002.withdraw は「操作したブラウザの識別値と owner が一致し、状態が申請中の申請だけ」取り下げ、他人の分は「エラー表示は無く、一覧へ戻る」とし、db_effect の after: [] で記録ごと消える。TBL-001 は閲覧中ブラウザの申請だけを出す。BTN-002 は自分の行にだけ出る。DB-001 は Cookie の識別値で本人を見分け、社員番号や氏名は使わない。いずれも resolution が述べた範囲で、resolution に無い補いは見つからなかった。例: ブラウザAで申請すると一覧に「申請中」の行と「取り下げる」が出て、押すと行が消える。ブラウザBで一覧を開くとAの申請は出ず、Aの行の取り下げを直接送っても何も表示されず一覧に戻り、行は残る。"
+  }
+]
